@@ -36,7 +36,7 @@ const WITHDRAWAL_ENABLED =
 const writeClient = createClient({
   projectId:
     process.env.NEXT_PUBLIC_SANITY_PROJECT_ID ||
-    'ID_PROJECT_ANDA',
+    'lsnco71s',
 
   dataset:
     process.env.NEXT_PUBLIC_SANITY_DATASET ||

@@ -6,21 +6,21 @@ export default function Hero() {
   return (
     <section aria-labelledby="hero-heading" className="relative overflow-hidden bg-gradient-to-b from-[#f1f8f3] via-white to-white px-4 pb-12 pt-7 sm:px-6 md:pb-16 md:pt-10 lg:px-8">
       <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[28px] bg-[#062c21] shadow-[0_25px_70px_rgba(5,55,39,0.16)] sm:rounded-[36px]">
-        <Image src="/images/hero-bg.png" alt="Lingkungan dan kegiatan Pondok Pesantren Aasyiqul Qur'an" fill priority sizes="(max-width: 768px) 100vw, 1280px" className="object-cover object-[center_center]" />
+        <Image src="/images/hero-bg.png" alt="Lingkungan dan kegiatan Pondok Pesantren Aasyiqul Qur'an" fill preload sizes="(max-width: 768px) 100vw, 1280px" className="object-cover object-[center_center]" />
         <div className="absolute inset-0 bg-gradient-to-r from-[#052a20]/95 via-[#052a20]/85 to-[#052a20]/35" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#041a14]/50 via-transparent to-transparent" />
         <div className="pointer-events-none absolute -left-24 bottom-0 h-72 w-72 rounded-full bg-emerald-400/10 blur-3xl" />
         <div className="relative z-10 flex min-h-[570px] items-center px-6 py-16 sm:px-10 md:min-h-[630px] md:px-14 lg:px-20">
-          <div className="max-w-[700px]">
+          <div className="min-w-0 max-w-[700px]">
             <div className="mb-7 inline-flex max-w-full items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2.5 text-[10px] font-bold uppercase tracking-[0.13em] text-emerald-100 backdrop-blur-md sm:text-xs">
               <Sparkles className="h-4 w-4 shrink-0 text-amber-300" />
-              Pendidikan Qur'ani • Kebaikan Berkelanjutan
+              Pendidikan Qur’ani • Kebaikan Berkelanjutan
             </div>
-            <h1 id="hero-heading" className="max-w-[680px] text-[clamp(2.7rem,6vw,5.25rem)] font-bold leading-[1.07] tracking-[-0.055em] text-white">
-              Menumbuhkan Generasi <span className="text-[#b9e6b5]">Pecinta Al-Qur'an.</span>
+            <h1 id="hero-heading" className="max-w-[680px] text-[clamp(1.85rem,8.4vw,4.5rem)] font-bold leading-[1.07] tracking-[-0.055em] text-white">
+              Bersama membina generasi <span className="text-[#b9e6b5]">pencinta Al-Qur’an.</span>
             </h1>
             <p className="mt-6 max-w-[570px] text-base leading-8 text-emerald-50/85 sm:text-lg">
-              Bersama Pondok Pesantren Aasyiqul Qur'an, hadirkan pendidikan bermakna bagi santri melalui infak, sedekah, zakat, dan wakaf yang penuh keberkahan.
+              Bersama Pondok Pesantren Aasyiqul Qur’an, hadirkan pendidikan bermakna bagi santri melalui infak, sedekah, zakat, dan wakaf yang penuh keberkahan.
             </p>
             <div className="mt-9 flex flex-col gap-3 sm:flex-row">
               <Link href="/program" className="group inline-flex min-h-13 items-center justify-center gap-3 rounded-full bg-[#d8ed9f] px-7 py-3.5 text-sm font-bold text-[#183b26] shadow-lg shadow-black/10 transition hover:-translate-y-0.5 hover:bg-[#e4f4b7]">

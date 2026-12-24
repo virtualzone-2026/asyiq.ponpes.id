@@ -40,7 +40,7 @@ export const metadata: Metadata = {
   // BASIC SEO
   // --------------------------------------------------------------------------
 
-  title: PAGE_TITLE,
+  title: { absolute: PAGE_TITLE },
 
   description: PAGE_DESCRIPTION,
 
@@ -131,7 +131,7 @@ export const revalidate = 60;
 
 export default function HomePage() {
   return (
-    <main className="min-h-screen bg-white">
+    <div className="min-h-screen bg-white">
 
       {/* =====================================================================
           1. HERO
@@ -149,9 +149,9 @@ export default function HomePage() {
           3. MAIN CONTENT
           ===================================================================== */}
 
-      <section className="bg-gray-50 px-4 md:px-16 py-10 md:py-14">
+      <section className="bg-gray-50 px-4 sm:px-6 lg:px-8 py-10 md:py-14">
 
-        <div className="max-w-5xl mx-auto space-y-14 md:space-y-16">
+        <div className="max-w-7xl mx-auto space-y-14 md:space-y-16">
 
           {/* =================================================================
               PROGRAM PESANTREN & GALANG DANA
@@ -170,12 +170,12 @@ export default function HomePage() {
                 Program Kebaikan
               </span>
 
-              <h1
+              <h2
                 id="program-kebaikan"
                 className="text-2xl md:text-3xl font-extrabold text-[#333333] tracking-tight leading-tight"
               >
-                Program Pesantren & Galang Dana
-              </h1>
+                Pilih program donasi
+              </h2>
 
               <p className="text-gray-500 mt-2 font-medium text-xs md:text-sm leading-relaxed max-w-2xl">
                 Salurkan infak, sedekah, zakat, wakaf, dan donasi terbaik
@@ -206,6 +206,6 @@ export default function HomePage() {
 
       </section>
 
-    </main>
+    </div>
   );
 }

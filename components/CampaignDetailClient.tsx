@@ -11,7 +11,7 @@ import ViewCounter from '@/components/ViewCounter';
 
 const SITE_NAME = 'Asyiqul Quran';
 
-const FALLBACK_IMAGE = '/images/placeholder.jpg';
+const FALLBACK_IMAGE = '/images/og-banner.jpg';
 
 // ============================================================================
 // HELPERS
@@ -239,8 +239,11 @@ const portableTextComponents = {
               loading="lazy"
               className="w-full h-full object-cover"
               onError={(event) => {
-                event.currentTarget.src =
-                  FALLBACK_IMAGE;
+                if (event.currentTarget.getAttribute('src') !== FALLBACK_IMAGE) {
+                    event.currentTarget.src = FALLBACK_IMAGE;
+                  } else {
+                    event.currentTarget.hidden = true;
+                  }
               }}
             />
           </div>
@@ -934,96 +937,16 @@ export default function CampaignDetailClient({
       }
 
       try {
-        const separator =
-          '/api/programs'.includes(
-            '?'
-          )
-            ? '&'
-            : '?';
-
-        const response =
-          await fetch(
-            `/api/programs${separator}_t=${Date.now()}`,
-            {
-              method: 'GET',
-
-              headers: {
-                Accept:
-                  'application/json',
-
-                'Cache-Control':
-                  'no-cache',
-              },
-
-              cache:
-                'no-store',
-
-              signal:
-                controller.signal,
-            }
-          );
-
-        if (!response.ok) {
-          throw new Error(
-            `Gagal mengambil program. HTTP ${response.status}`
-          );
+        const response = await fetch(`/api/campaign/${encodeURIComponent(slug)}`, {
+          cache: 'no-store',
+          signal: controller.signal,
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const json = await response.json();
+        if (!json.success || json.data?.slug !== slug) throw new Error('Program tidak sesuai.');
+        if (!controller.signal.aborted) {
+          setProgram({ ...json.data, image: json.data.imageUrl });
         }
-
-        const json =
-          await response.json();
-
-        const programs =
-          Array.isArray(
-            json?.data
-          )
-            ? json.data
-            : [];
-
-        const found =
-          programs.find(
-            (item: any) =>
-              item?.slug ===
-              slug
-          ) || null;
-
-        // ================================================================
-        // FIX DANA TERKUMPUL
-        // ================================================================
-        //
-        // Jangan mengubah nilai collectedRaw di frontend.
-        // Kita hanya memastikan data program dari API disimpan utuh.
-        //
-        // ================================================================
-
-        if (
-          found
-        ) {
-          console.log(
-            `[${SITE_NAME}] Data program:`,
-            {
-              slug:
-                found.slug,
-              collectedRaw:
-                found.collectedRaw,
-              collectedAmount:
-                found.collectedAmount,
-              collected:
-                found.collected,
-              donors:
-                Array.isArray(
-                  found.donors
-                )
-                  ? found.donors.length
-                  : 0,
-            }
-          );
-        }
-
-        setProgram(
-          json?.success
-            ? found
-            : null
-        );
       } catch (error) {
         if (
           error instanceof
@@ -1599,8 +1522,11 @@ export default function CampaignDetailClient({
               onError={(
                 event
               ) => {
-                event.currentTarget.src =
-                  FALLBACK_IMAGE;
+                if (event.currentTarget.getAttribute('src') !== FALLBACK_IMAGE) {
+                    event.currentTarget.src = FALLBACK_IMAGE;
+                  } else {
+                    event.currentTarget.hidden = true;
+                  }
               }}
             />
 

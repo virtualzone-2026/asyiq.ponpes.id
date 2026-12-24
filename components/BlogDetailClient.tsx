@@ -14,7 +14,7 @@ import ViewCounter from '@/components/ViewCounter';
 const SITE_NAME = 'Asyiqul Quran';
 const SITE_URL = 'https://www.asyiq.ponpes.id';
 
-const FALLBACK_IMAGE = '/images/placeholder.jpg';
+const FALLBACK_IMAGE = '/images/og-banner.jpg';
 
 // ============================================================================
 // TYPES
@@ -343,8 +343,11 @@ const portableTextComponents = {
               onError={(
                 event
               ) => {
-                event.currentTarget.src =
-                  FALLBACK_IMAGE;
+                if (event.currentTarget.getAttribute('src') !== FALLBACK_IMAGE) {
+                    event.currentTarget.src = FALLBACK_IMAGE;
+                  } else {
+                    event.currentTarget.hidden = true;
+                  }
               }}
             />
 
@@ -850,8 +853,11 @@ export default function BlogDetailClient({
                 onError={(
                   event
                 ) => {
-                  event.currentTarget.src =
-                    FALLBACK_IMAGE;
+                  if (event.currentTarget.getAttribute('src') !== FALLBACK_IMAGE) {
+                    event.currentTarget.src = FALLBACK_IMAGE;
+                  } else {
+                    event.currentTarget.hidden = true;
+                  }
                 }}
               />
 

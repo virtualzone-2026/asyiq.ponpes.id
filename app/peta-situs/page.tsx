@@ -1059,7 +1059,7 @@ export default async function PetaSitusPage() {
                 "
               >
                 {news.map((item) => {
-                  const url = `/news/${item.slug}`;
+                  const url = `/blog/${encodeURIComponent(item.slug)}`;
 
                   return (
                     <li key={item.slug}>

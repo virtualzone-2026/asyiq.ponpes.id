@@ -12,11 +12,11 @@ export const dynamic = 'force-dynamic';
 
 // 🚀 BYPASS CLIENT: Menggunakan token tulis/baca rahasia agar kebal dari delay cache/CDN Sanity
 const serverMetadataClient = createClient({
-  projectId: 'lsnco71s',
-  dataset: 'production',
+  projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || 'lsnco71s',
+  dataset: process.env.NEXT_PUBLIC_SANITY_DATASET || 'production',
   useCdn: false, // Wajib false agar datanya langsung ditarik real-time dari master database
   apiVersion: '2024-01-01',
-  token: 'skOF6YFJx8LIu5AFv5aivLK4nCpco1gA7D3Z9Vh50gBkx6mH6P9PYNULsunZWCU719cpxfJWVJb62pE6EUQrhg1WrloEvpiQOmJqBTnlGLeQuz8x0rivMeOVBynRqvzELsSvEu6LnHImrYrdf2Skp1feDHUnQB0TJjIYGVBl9MkIYoIMe6h0',
+  token: process.env.SANITY_API_READ_TOKEN || undefined,
 });
 
 // ===================================================================
@@ -24,14 +24,14 @@ const serverMetadataClient = createClient({
 // ===================================================================
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  
+
   let siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.asyiq.ponpes.id';
   if (!siteUrl.includes('www.')) {
     siteUrl = siteUrl.replace('https://', 'https://www.');
   }
-  
-  let campaignTitle = 'Sedekah Subuh | Asyiqul Quran';
-  let campaignDesc = 'Awali hari dengan keberkahan. Sedekah subuh adalah waktu terbaik untuk berbagi kebaikan.'; 
+
+  let campaignTitle = 'Program Donasi';
+  let campaignDesc = 'Dukung program Pondok Pesantren Asyiqul Quran.';
   let imageUrl = '';
 
   try {
@@ -44,12 +44,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       "thumbnailUrl": thumbnail.asset->url,
       "bannerUrl": banner.asset->url
     }`;
-    
+
     const found = await serverMetadataClient.fetch(query, { slug });
-    
+
     if (found) {
       if (found.title) campaignTitle = found.title;
-      
+
       // LOGIC PARSING DESKRIPSI
       if (found.description) {
         if (typeof found.description === 'string') {

@@ -47,16 +47,16 @@ export default function News() {
       {/* Grid Berita (4 Kolom di Desktop, Responsif) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
         {displayNews.map((news) => (
-          <Link 
-            href={`/blog/${news.slug}`} 
-            key={news.id || news.slug} 
+          <Link
+            href={`/blog/${news.slug}`}
+            key={news.id || news.slug}
             className="group flex flex-col space-y-3 cursor-pointer"
           >
             {/* Wrapper Gambar Miniatur Berita: rounded-none di sini */}
             <div className="relative aspect-[16/10] w-full rounded-none overflow-hidden bg-gray-100 shadow-sm border border-gray-100">
-              <img 
-                src={news.image || '/images/placeholder.jpg'} 
-                alt={news.title} 
+              <img
+                src={news.image || '/images/og-banner.jpg'}
+                alt={news.title}
                 className="object-cover w-full h-full group-hover:scale-105 transition duration-500"
               />
             </div>

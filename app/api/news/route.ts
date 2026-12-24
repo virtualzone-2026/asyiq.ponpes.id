@@ -40,7 +40,7 @@ export async function GET() {
       id: item.id,
       slug: item.slug,
       title: item.title,
-      image: item.image || '/images/placeholder.jpg',
+      image: item.image || '/images/og-banner.jpg',
       category: item.category,
       publishedAt: item.publishedAt,
       timeAgo: timeAgo(item.publishedAt),

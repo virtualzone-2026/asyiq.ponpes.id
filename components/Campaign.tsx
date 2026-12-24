@@ -45,7 +45,7 @@ interface CampaignProps {
 // ============================================================================
 
 const FALLBACK_IMAGE =
-  '/images/placeholder.jpg';
+  '/images/og-banner.jpg';
 
 // ============================================================================
 // HELPERS
@@ -321,8 +321,9 @@ export default function Campaign({
       const categories =
         new Set<string>();
 
-      programs.forEach(
+      programs.filter(p => p && getSlug(p.slug)).forEach(
         (program) => {
+          if (!program || !getSlug(program.slug)) return false;
           const category =
             safeString(
               program.category
@@ -357,6 +358,7 @@ export default function Campaign({
 
       return programs.filter(
         (program) => {
+          if (!program || !getSlug(program.slug)) return false;
           const category =
             safeString(
               program.category
@@ -403,7 +405,7 @@ export default function Campaign({
 
           <div className="w-7 h-7 border-2 border-gray-200 border-t-emerald-600 rounded-full animate-spin mx-auto" />
 
-          <p className="text-gray-400 font-bold text-[11px] uppercase tracking-wider">
+          <p className="text-slate-600 font-bold text-[11px] uppercase tracking-wider">
             Memuat Program Kebaikan...
           </p>
 
@@ -437,17 +439,18 @@ export default function Campaign({
 
               <button
                 key={category}
+                aria-pressed={selectedCategory === category}
                 type="button"
                 onClick={() =>
                   setSelectedCategory(
                     category
                   )
                 }
-                className={`px-4 py-2.5 rounded-none text-[11px] font-bold uppercase tracking-wider transition-all border ${
+                className={`px-4 py-2.5 rounded-full text-[11px] font-bold uppercase tracking-wider transition-all border ${
                   selectedCategory ===
                   category
                     ? 'bg-emerald-600 text-white border-emerald-600 font-black'
-                    : 'bg-white text-gray-400 hover:text-emerald-600 border-gray-200 hover:border-emerald-200'
+                    : 'bg-white text-slate-600 hover:text-emerald-600 border-gray-200 hover:border-emerald-200'
                 }`}
               >
                 {category ===
@@ -467,13 +470,13 @@ export default function Campaign({
 
         <div className="relative max-w-xs w-full">
 
-          <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none text-xs">
+          <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-600 pointer-events-none text-xs">
             🔍
           </span>
 
           <input
             type="search"
-            placeholder="Cari galang dana..."
+            aria-label="Cari program donasi" placeholder="Cari program donasi..."
             value={
               searchQuery
             }
@@ -484,7 +487,7 @@ export default function Campaign({
                 event.target.value
               )
             }
-            className="w-full bg-white border border-gray-200 text-xs font-bold text-gray-700 pl-9 pr-4 py-2.5 rounded-none placeholder-gray-400 focus:outline-none focus:border-emerald-500 shadow-xs transition-all"
+            className="w-full bg-white border border-gray-200 text-xs font-bold text-gray-700 pl-9 pr-4 py-2.5 rounded-full placeholder-gray-400 focus:outline-none focus:border-emerald-500 shadow-xs transition-all"
           />
 
         </div>
@@ -515,7 +518,7 @@ export default function Campaign({
 
         <div className="text-center py-16 bg-white border border-gray-100">
 
-          <p className="text-gray-400 text-xs font-bold uppercase tracking-wider">
+          <p className="text-slate-600 text-xs font-bold uppercase tracking-wider">
             Tidak ditemukan program
             galang dana yang cocok.
           </p>
@@ -627,7 +630,7 @@ export default function Campaign({
                   className="group block h-full"
                 >
 
-                  <article className="h-full bg-white border border-gray-100 p-4 flex flex-col justify-between shadow-xs cursor-pointer transition-all duration-300 hover:border-emerald-300 hover:shadow-lg hover:-translate-y-1">
+                  <article className="h-full overflow-hidden rounded-3xl bg-white border border-emerald-950/10 p-4 flex flex-col justify-between shadow-xs cursor-pointer transition-all duration-300 hover:border-emerald-300 hover:shadow-lg hover:-translate-y-1">
 
                     <div>
 
@@ -635,7 +638,7 @@ export default function Campaign({
                           IMAGE
                           ===================================================== */}
 
-                      <div className="relative h-40 md:h-44 w-full overflow-hidden bg-gray-100 border-b border-gray-100">
+                      <div className="relative rounded-2xl h-40 md:h-44 w-full overflow-hidden bg-gray-100 border-b border-gray-100">
 
                         <img
                           src={image}
@@ -645,14 +648,17 @@ export default function Campaign({
                           onError={(
                             event
                           ) => {
-                            event.currentTarget.src =
-                              FALLBACK_IMAGE;
+                            if (event.currentTarget.getAttribute('src') !== FALLBACK_IMAGE) {
+                    event.currentTarget.src = FALLBACK_IMAGE;
+                  } else {
+                    event.currentTarget.hidden = true;
+                  }
                           }}
                         />
 
                         {/* CATEGORY */}
 
-                        <span className="absolute top-2 left-2 bg-yellow-400 text-gray-900 text-[9px] font-black px-2.5 py-1 uppercase tracking-wide shadow-sm">
+                        <span className="absolute top-2 left-2 rounded-full bg-white/95 text-emerald-900 text-[9px] font-black px-2.5 py-1 uppercase tracking-wide shadow-sm">
                           {category}
                         </span>
 
@@ -666,7 +672,7 @@ export default function Campaign({
                           TITLE
                           ===================================================== */}
 
-                      <h2 className="font-black text-gray-800 mt-3 text-sm uppercase leading-snug line-clamp-2 min-h-[2.5rem] tracking-tight group-hover:text-emerald-600 transition-colors">
+                      <h2 className="font-bold text-emerald-950 mt-4 text-lg leading-snug line-clamp-2 min-h-[2.5rem] tracking-tight group-hover:text-emerald-600 transition-colors">
                         {title}
                       </h2>
 
@@ -674,7 +680,12 @@ export default function Campaign({
                           FUND INFO
                           ===================================================== */}
 
-                      <div className="grid grid-cols-2 gap-3 text-[10px] text-gray-400 font-bold mt-4 border-t border-gray-100 pt-3">
+                      {typeof program.targetAmount === 'number' && program.targetAmount > 0 &&
+                        typeof program.collectedRaw === 'number' && (
+                          <progress aria-label="Progres donasi" className="mt-4 block h-2 w-full overflow-hidden rounded-full accent-emerald-700"
+                            max={program.targetAmount} value={Math.max(0, Math.min(program.targetAmount, program.collectedRaw))} />
+                      )}
+                      <div className="grid grid-cols-2 gap-3 [overflow-wrap:anywhere] text-xs text-slate-600 font-bold mt-4 border-t border-gray-100 pt-3">
 
                         {/* COLLECTED */}
 
@@ -721,8 +732,8 @@ export default function Campaign({
                         jangan membuat Link di dalam Link.
                       */}
 
-                      <div className="w-full text-center bg-emerald-600 group-hover:bg-emerald-700 text-white font-black py-2.5 transition-colors text-[10px] uppercase tracking-widest shadow-xs">
-                        Infak Sekarang ➔
+                      <div className="w-full rounded-xl text-center bg-emerald-800 group-hover:bg-emerald-700 text-white font-bold py-3 transition-colors text-sm shadow-xs">
+                        Lihat program →
                       </div>
 
                     </div>

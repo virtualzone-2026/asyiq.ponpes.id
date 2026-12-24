@@ -28,7 +28,7 @@ export default function RelatedNews({ currentSlug, category, allNews }: RelatedN
   const related = allNews.filter((post: any) => {
     const postSlug = extractString(post?.slug);
     const postCategory = extractString(post?.category).toLowerCase();
-    
+
     return (
       postSlug !== '' &&
       postSlug !== activeSlug &&
@@ -66,21 +66,21 @@ export default function RelatedNews({ currentSlug, category, allNews }: RelatedN
           const postSlug = extractString(post?.slug);
           if (!postSlug) return null; // Proteksi total dari data kosong
 
-          const postDate = post.publishedAt 
+          const postDate = post.publishedAt
             ? new Date(post.publishedAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
             : 'Kabar Terbaru';
 
           return (
-            <a 
-              href={`/blog/${postSlug}`} 
+            <a
+              href={`/blog/${postSlug}`}
               key={post.id || postSlug}
               className="group flex flex-col space-y-2 bg-transparent rounded-xl overflow-hidden transition-all duration-200"
             >
               {/* Thumbnail Image */}
               <div className="rounded-xl overflow-hidden bg-gray-100 aspect-[16/10] w-full border border-gray-100 shadow-sm relative">
-                <img 
-                  src={post.imageUrl || '/images/placeholder.jpg'} 
-                  alt={typeof post.title === 'string' ? post.title : 'Wasilah News'} 
+                <img
+                  src={post.imageUrl || '/images/og-banner.jpg'}
+                  alt={typeof post.title === 'string' ? post.title : 'Wasilah News'}
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
               </div>
@@ -91,7 +91,7 @@ export default function RelatedNews({ currentSlug, category, allNews }: RelatedN
                   <Calendar className="w-3 h-3 stroke-[2.5]" />
                   <span>{postDate}</span>
                 </div>
-                
+
                 <h4 className="text-sm font-bold text-gray-700 leading-snug tracking-tight group-hover:text-emerald-600 line-clamp-2 transition duration-200">
                   {typeof post.title === 'string' ? post.title : 'Judul Artikel'}
                 </h4>

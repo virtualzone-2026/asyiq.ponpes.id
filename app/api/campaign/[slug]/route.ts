@@ -148,9 +148,9 @@ export async function GET(
 
         category,
 
-        donors,
-
-        reports
+        "donors": donors[]{name, amount, date},
+        "reports": coalesce(reports, []) + (*[_type == "laporan" && program._ref == ^._id]
+          | order(_createdAt asc) {_id, title, date, content, "image": image.asset->url})
       }
     `;
 
