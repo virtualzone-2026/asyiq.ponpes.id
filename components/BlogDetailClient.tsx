@@ -14,7 +14,7 @@ import ViewCounter from '@/components/ViewCounter';
 const SITE_NAME = 'Asyiqul Quran';
 const SITE_URL = 'https://www.asyiq.ponpes.id';
 
-const FALLBACK_IMAGE = '/images/placeholder.jpg';
+const FALLBACK_IMAGE = '/images/og-banner.jpg';
 
 // ============================================================================
 // TYPES
@@ -50,7 +50,7 @@ interface Article {
   alt?: string;
   caption?: string;
 
-  content?: any;
+  content?: string | React.ComponentProps<typeof PortableText>['value'];
 }
 
 interface Campaign {
@@ -75,7 +75,7 @@ interface BlogData {
 
   sidebarCampaigns?: Campaign[];
 
-  allNews?: any[];
+  allNews?: Article[];
 }
 
 // ============================================================================
@@ -229,37 +229,37 @@ function calculatePercentage(
 // PORTABLE TEXT
 // ============================================================================
 
-const portableTextComponents = {
+const portableTextComponents: import('@portabletext/react').PortableTextComponents = {
   // ==========================================================================
   // BLOCK / PARAGRAF
   // ==========================================================================
 
   block: {
-    normal: ({ children }: any) => (
+    normal: ({ children }) => (
       <p className="mb-5 last:mb-0 leading-7 md:leading-8">
         {children}
       </p>
     ),
 
-    h2: ({ children }: any) => (
+    h2: ({ children }) => (
       <h2 className="mt-8 mb-4 text-xl md:text-2xl font-black text-gray-900 leading-tight">
         {children}
       </h2>
     ),
 
-    h3: ({ children }: any) => (
+    h3: ({ children }) => (
       <h3 className="mt-7 mb-3 text-lg md:text-xl font-black text-gray-900 leading-tight">
         {children}
       </h3>
     ),
 
-    h4: ({ children }: any) => (
+    h4: ({ children }) => (
       <h4 className="mt-6 mb-3 text-base md:text-lg font-black text-gray-900 leading-tight">
         {children}
       </h4>
     ),
 
-    blockquote: ({ children }: any) => (
+    blockquote: ({ children }) => (
       <blockquote className="my-6 border-l-4 border-emerald-500 pl-4 italic text-gray-600 leading-7">
         {children}
       </blockquote>
@@ -271,13 +271,13 @@ const portableTextComponents = {
   // ==========================================================================
 
   list: {
-    bullet: ({ children }: any) => (
+    bullet: ({ children }) => (
       <ul className="my-5 list-disc space-y-2 pl-6">
         {children}
       </ul>
     ),
 
-    number: ({ children }: any) => (
+    number: ({ children }) => (
       <ol className="my-5 list-decimal space-y-2 pl-6">
         {children}
       </ol>
@@ -285,13 +285,13 @@ const portableTextComponents = {
   },
 
   listItem: {
-    bullet: ({ children }: any) => (
+    bullet: ({ children }) => (
       <li className="pl-1 leading-7">
         {children}
       </li>
     ),
 
-    number: ({ children }: any) => (
+    number: ({ children }) => (
       <li className="pl-1 leading-7">
         {children}
       </li>
@@ -305,7 +305,7 @@ const portableTextComponents = {
   types: {
     image: ({
       value,
-    }: any) => {
+    }) => {
       const imageUrl =
         typeof value?.asset
           ?.url === 'string'
@@ -343,8 +343,11 @@ const portableTextComponents = {
               onError={(
                 event
               ) => {
-                event.currentTarget.src =
-                  FALLBACK_IMAGE;
+                if (event.currentTarget.getAttribute('src') !== FALLBACK_IMAGE) {
+                    event.currentTarget.src = FALLBACK_IMAGE;
+                  } else {
+                    event.currentTarget.hidden = true;
+                  }
               }}
             />
 
@@ -365,7 +368,7 @@ const portableTextComponents = {
     link: ({
       children,
       value,
-    }: any) => {
+    }) => {
       const href =
         typeof value?.href ===
           'string' &&
@@ -850,8 +853,11 @@ export default function BlogDetailClient({
                 onError={(
                   event
                 ) => {
-                  event.currentTarget.src =
-                    FALLBACK_IMAGE;
+                  if (event.currentTarget.getAttribute('src') !== FALLBACK_IMAGE) {
+                    event.currentTarget.src = FALLBACK_IMAGE;
+                  } else {
+                    event.currentTarget.hidden = true;
+                  }
                 }}
               />
 

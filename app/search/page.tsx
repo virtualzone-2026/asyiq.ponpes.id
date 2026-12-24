@@ -1,120 +1,39 @@
-'use client';
-
-import React, { useState, useEffect, Suspense } from 'react';
-import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { Loader2, Globe } from 'lucide-react';
+import { clientPublik } from '@/lib/sanity';
+import { searchContent } from '@/lib/search';
 
-function SearchResultsContent() {
-  const searchParams = useSearchParams();
-  const queryParam = searchParams.get('q') || '';
-  const [results, setResults] = useState<any[]>([]);
-  const [loading, setLoading] = useState(false);
+export const metadata = { title: 'Pencarian', robots: { index: false } };
 
-  useEffect(() => {
-    if (queryParam.trim()) {
-      setLoading(true);
-      fetch(`/api/search?q=${encodeURIComponent(queryParam)}`)
-        .then((res) => res.json())
-        .then((json) => {
-          if (json.success) setResults(json.data);
-          setLoading(false);
-        })
-        .catch((err) => {
-          console.error('Search error:', err);
-          setLoading(false);
-        });
-    } else {
-      setResults([]);
-    }
-  }, [queryParam]);
-
+export default async function SearchPage({ searchParams }: {
+  searchParams: Promise<{ q?: string | string[] }>;
+}) {
+  const { q } = await searchParams;
+  const query = (Array.isArray(q) ? q[0] : q)?.trim() || '';
+  const results = query ? await searchContent(clientPublik, query).catch(() => null) : [];
   return (
-    <div className="min-h-screen bg-white pb-20">
-      
-      {/* ===================================================================
-          RESULT CONTAINER AREA (Lebar selaras tegak lurus dengan Header/Footer)
-          =================================================================== */}
-      <div className="max-w-6xl mx-auto px-4 md:px-16 py-8 space-y-6">
-        
-        {/* Penanda Statistik Kecepatan Pencarian ala Google */}
-        <p className="text-xs text-gray-400 font-normal border-b border-gray-100 pb-3">
-          {loading ? (
-            <span className="flex items-center gap-1.5">
-              <Loader2 className="w-3 h-3 animate-spin text-emerald-600" /> 
-              Menghubungkan ke Sanity Cloud...
-            </span>
-          ) : (
-            `Sekitar ${results.length} hasil ditemukan untuk pencarian "${queryParam}"`
-          )}
-        </p>
-
-        {/* List Hasil Pencarian ala SERP Google */}
-        {!loading && results.length > 0 ? (
-          <div className="space-y-7 max-w-3xl">
-            {results.map((item) => {
-              // Menyesuaikan target routing dengan struktur proyek asyiq.ponpes.id
-              const targetUrl = item.type === 'news' ? `/blog/${item.slug}` : `/program/${item.slug}`;
-              
-              // 🚀 FIXED: Menyelaraskan teks URL display tiruan Google ke asyiq.ponpes.id
-              const displayUrl = item.type === 'news' 
-                ? `https://www.asyiq.ponpes.id › blog › ${item.slug}` 
-                : `https://www.asyiq.ponpes.id › program › ${item.slug}`;
-
-              return (
-                <div key={item.id} className="group flex flex-col space-y-1 text-left">
-                  
-                  {/* URL Hijau/Abu-abu khas Google (Siku tajam / rounded-none) */}
-                  <div className="flex items-center space-x-1.5 text-xs text-gray-500 font-normal truncate max-w-full">
-                    <span className="p-0.5 bg-gray-50 border border-gray-100 rounded-none text-gray-400 shrink-0">
-                      <Globe className="w-3 h-3" />
-                    </span>
-                    <span className="truncate">{displayUrl}</span>
-                  </div>
-
-                  {/* Judul Biru Google Link */}
-                  <Link href={targetUrl} className="text-xl font-medium text-[#1a0dab] group-hover:underline leading-snug tracking-normal block pt-0.5">
-                    {item.title}
-                  </Link>
-
-                  {/* Deskripsi Snippet Khusus Pesantren Asyiq */}
-                  <p className="text-sm text-[#4d5156] leading-relaxed font-normal pt-0.5 line-clamp-2">
-                    {item.type === 'news' 
-                      ? `Informasi dan berita resmi dari lingkungan Pondok Pesantren Asyiq mengenai update kegiatan serta perkembangan ${item.title}. Simak selengkapnya...`
-                      : `Program unggulan Pondok Pesantren Asyiq untuk kategori ${item.category || 'Pendidikan'}. Kenali lebih dekat profil, kurikulum, dan informasi pendaftaran santri...`
-                    }
-                  </p>
-
-                </div>
-              );
-            })}
-          </div>
-        ) : null}
-
-        {/* Kondisi Jika Data Kosong */}
-        {!loading && results.length === 0 && queryParam.trim() !== '' && (
-          <div className="py-8 space-y-3 max-w-2xl text-left">
-            <p className="text-base text-gray-800">
-              Penelusuran Anda - <strong className="font-semibold">{queryParam}</strong> - tidak cocok dengan dokumen program atau kabar berita apa pun di Pondok Pesantren Asyiq.
-            </p>
-            <ul className="list-disc pl-6 text-sm text-gray-600 space-y-1 font-normal">
-              <li>Pastikan semua kata dieja dengan benar sesuai penulisan informasi pesantren.</li>
-              <li>Coba kata kunci lain yang lebih umum (misal: "Pesantren", "Santri", "Pendaftaran", "Program").</li>
-              <li>Coba kurangi jumlah kata kunci penelusuran.</li>
-            </ul>
-          </div>
-        )}
-
-      </div>
-    </div>
-  );
-}
-
-// Wrapper Suspense demi keamanan hidrasi data build time
-export default function SearchPage() {
-  return (
-    <Suspense fallback={<div className="text-center py-20 text-gray-400 text-sm font-medium">Mempersiapkan mesin pencari...</div>}>
-      <SearchResultsContent />
-    </Suspense>
+    <section className="mx-auto max-w-3xl px-5 py-14">
+      <h1 className="text-3xl font-bold tracking-tight text-emerald-950">Cari program dan artikel</h1>
+      <form role="search" action="/search" className="my-7 flex gap-2">
+        <input key={query} name="q" type="search" required defaultValue={query} aria-label="Kata kunci"
+          className="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-4 py-3" />
+        <button className="rounded-xl bg-emerald-800 px-5 font-semibold text-white">Cari</button>
+      </form>
+      {!results ? <p role="alert">Pencarian sedang terganggu. Silakan coba lagi.</p> : query && (
+        <>
+          <p className="break-words text-slate-600">{results.length} hasil untuk “{query}”</p>
+          <ul className="divide-y divide-slate-200">
+            {results.map(item => (
+              <li key={item.id}>
+                <Link href={`/${item.type === 'news' ? 'blog' : 'campaign'}/${encodeURIComponent(item.slug)}`}
+                  className="group block py-6">
+                  <span className="text-sm text-emerald-700">{item.type === 'news' ? 'Artikel' : 'Program donasi'}</span>
+                  <h2 className="mt-1 text-xl font-semibold group-hover:underline">{item.title}</h2>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </section>
   );
 }

@@ -146,16 +146,6 @@ function formatRupiah(value: number): string {
   ).format(value);
 }
 
-function getErrorMessage(
-  error: unknown
-): string {
-  if (error instanceof Error) {
-    return error.message;
-  }
-
-  return 'Terjadi kesalahan pada server.';
-}
-
 // ============================================================================
 // GOOGLE SHEETS
 // ============================================================================

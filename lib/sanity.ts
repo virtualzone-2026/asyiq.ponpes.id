@@ -1,6 +1,6 @@
 import { createClient } from '@sanity/client';
 const coreConfig = {
-projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || 'AKUN_BARU_ANDA',
+projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || 'lsnco71s',
 dataset: process.env.NEXT_PUBLIC_SANITY_DATASET || 'production',
 apiVersion: '2026-07-18',
 };
@@ -21,5 +21,5 @@ useCdn: true, // KUNCI PERTAHANAN: Menggunakan Edge Cache Gratis
 export const clientInternal = createClient({
 ...coreConfig,
 useCdn: false, // Menembak langsung database (Gunakan hanya untuk webhook)
-token: process.env.SANITY_API_WRITE_TOKEN || 'TOKEN_WRITE_BARU_ANDA',
+token: process.env.SANITY_API_WRITE_TOKEN || undefined,
 });

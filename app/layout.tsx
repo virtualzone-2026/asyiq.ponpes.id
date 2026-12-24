@@ -32,7 +32,7 @@ const geistMono = Geist_Mono({
 
 const SITE_NAME = "Asyiqul Quran";
 const SITE_URL = "https://www.asyiq.ponpes.id";
-const SITE_DOMAIN = "www.asyiq.ponpes.id";
+
 
 const DEFAULT_TITLE =
   "Pondok Pesantren Asyiqul Quran | Pendidikan, Donasi & Infaq Online Amanah";
@@ -76,7 +76,7 @@ const serverClient = createClient({
   dataset: SANITY_DATASET,
 
   // Ambil langsung dari Sanity API.
-  useCdn: false,
+  useCdn: false, timeout: 5000, maxRetries: 0,
 
   apiVersion: "2026-09-24",
 
@@ -171,7 +171,7 @@ export const metadata: Metadata = {
   // --------------------------------------------------------------------------
 
   alternates: {
-    canonical: SITE_URL,
+    canonical: "./",
   },
 
   // ==========================================================================
@@ -421,9 +421,9 @@ export default async function RootLayout({
         `
           *[
             _type == "donationTransaction" &&
-            status == "success"
+            status == "success" && isSandbox != true
           ]
-          | order(_createdAt desc)[0...10] {
+          | order(coalesce(paidAt, completedAt, _createdAt) desc)[0...10] {
             "id": _id,
             "name": donorName,
             "amount": amount,
@@ -439,7 +439,7 @@ export default async function RootLayout({
               slug
             ),
 
-            _createdAt
+            "_createdAt": coalesce(paidAt, completedAt, _createdAt)
           }
         `,
         {},

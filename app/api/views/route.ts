@@ -2,7 +2,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { createHash } from 'crypto';
-import { supabaseAdmin } from '@/lib/supabase/admin';
+import { getSupabaseAdmin } from '@/lib/supabase/admin';
 
 export const dynamic = 'force-dynamic';
 
@@ -145,7 +145,7 @@ export async function GET(
       key.trim();
 
     const { data, error } =
-      await supabaseAdmin
+      await getSupabaseAdmin()
         .from('content_views')
         .select('views')
         .eq(
@@ -301,7 +301,7 @@ export async function POST(
       data,
       error,
     } =
-      await supabaseAdmin.rpc(
+      await getSupabaseAdmin().rpc(
         'register_content_view',
         {
           p_content_type:

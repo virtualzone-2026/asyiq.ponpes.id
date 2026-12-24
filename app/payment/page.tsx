@@ -1,5 +1,7 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
+import { Suspense, useEffect, useRef, useState } from 'react';
 
 interface Payment {
   orderId: string; amount: number; fee: number | null; totalAmount: number | null;
@@ -8,14 +10,22 @@ interface Payment {
 }
 const rupiah = (n: number) => `Rp ${n.toLocaleString('id-ID')}`;
 export default function PaymentPage() {
+  return <Suspense fallback={<p role="status" className="p-8 text-center">Memuat pesanan…</p>}><OrderRoute /></Suspense>;
+}
+
+function OrderRoute() {
+  const orderId = useSearchParams().get('order_id')?.trim() || '';
+  return <OrderDetails key={orderId} orderId={orderId} />;
+}
+
+function OrderDetails({ orderId }: { orderId: string }) {
   const [payment, setPayment] = useState<Payment | null>(null);
-  const [error, setError] = useState('');
+  const [error, setError] = useState(orderId ? '' : 'Nomor pesanan tidak tersedia.');
   const [qrError, setQrError] = useState('');
   const [copyMessage, setCopyMessage] = useState('');
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
-    const orderId = new URLSearchParams(window.location.search).get('order_id') || '';
-    if (!orderId) { setError('Nomor pesanan tidak tersedia.'); return; }
+    if (!orderId) return;
     let stopped = false;
     let busy = false;
     let terminal = false;
@@ -64,18 +74,17 @@ export default function PaymentPage() {
     window.addEventListener('focus', resume);
     return () => { stopped = true; clearTimeout(timer); controller?.abort();
       document.removeEventListener('visibilitychange', resume); window.removeEventListener('focus', resume); };
-  }, []);
+  }, [orderId]);
   useEffect(() => {
     let active = true;
     if (!payment?.qrString || !canvas.current) return;
     const target = canvas.current;
-    setQrError('');
     import('qrcode').then((module) => {
       if (!active) return;
       return module.toCanvas(target, payment.qrString, {
         width: 320, margin: 4, errorCorrectionLevel: 'M', color: { dark: '#000000', light: '#ffffff' },
       });
-    }).catch(() => { if (active) setQrError('QRIS belum bisa ditampilkan. Muat ulang halaman ini; jangan membuat pesanan baru.'); });
+    }).then(() => { if (active) setQrError(''); }).catch(() => { if (active) setQrError('QRIS belum bisa ditampilkan. Muat ulang halaman ini; jangan membuat pesanan baru.'); });
     return () => { active = false; };
   }, [payment?.qrString]);
   async function copyVA() {
@@ -83,7 +92,7 @@ export default function PaymentPage() {
     try { await navigator.clipboard.writeText(payment.vaNumber); setCopyMessage('Nomor VA berhasil disalin.'); }
     catch { setCopyMessage('Salin nomor VA yang ditampilkan secara manual.'); }
   }
-  return <main className="min-h-screen bg-gray-50 px-4 py-8 text-gray-900">
+  return <div className="min-h-screen bg-gray-50 px-4 py-8 text-gray-900">
     <section className="mx-auto max-w-lg rounded-2xl border border-gray-200 bg-white p-5 shadow-sm space-y-5">
       <h1 className="text-2xl font-bold">Selesaikan Donasi</h1>
       <p className="text-sm text-gray-600">Bayar melalui aplikasi bank atau e-wallet. Halaman ini otomatis beralih setelah pembayaran berhasil.</p>
@@ -107,7 +116,7 @@ export default function PaymentPage() {
           {payment.vaNumber && <div className="space-y-3">
             <p className="text-sm">Nomor Virtual Account</p>
             <p className="select-all break-all text-2xl font-bold">{payment.vaNumber}</p>
-            <button onClick={copyVA} className="rounded-lg bg-emerald-600 px-4 py-3 text-white">Salin Nomor VA</button>
+            <button onClick={copyVA} className="rounded-lg bg-emerald-700 px-4 py-3 text-white">Salin Nomor VA</button>
             <p role="status" className="text-sm">{copyMessage}</p>
           </div>}
           {payment.expiredAt && <p className="text-xs text-gray-500">Batas pembayaran: {new Date(payment.expiredAt).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' })} WIB</p>}
@@ -116,7 +125,7 @@ export default function PaymentPage() {
         {payment.status === 'canceled' && <p role="status" className="text-red-700">Transaksi dibatalkan atau kedaluwarsa. Jika dana sudah terpotong, hubungi admin sebelum membayar lagi.</p>}
         {payment.status === 'completed' && <p role="status" className="text-emerald-700">{payment.isSandbox ? 'Pembayaran percobaan selesai.' : 'Pembayaran berhasil. Membuka halaman terima kasih…'}</p>}
       </>}
-      <a href="/" className="inline-block text-sm underline">Kembali ke beranda</a>
+      <Link href="/" className="inline-block text-sm underline">Kembali ke beranda</Link>
     </section>
-  </main>;
+  </div>;
 }
