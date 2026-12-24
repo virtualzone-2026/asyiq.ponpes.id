@@ -57,14 +57,14 @@ function portableTextToPlainText(content: unknown): string {
 
   return content
     .filter(
-      (block: any) =>
+      (block) =>
         block &&
         block._type === 'block' &&
         Array.isArray(block.children)
     )
-    .map((block: any) =>
+    .map((block) =>
       block.children
-        .map((child: any) =>
+        .map((child: {text?:string}) =>
           typeof child?.text === 'string' ? child.text : ''
         )
         .join('')

@@ -191,12 +191,6 @@ export default function Campaign({
       Array.isArray(initialData) &&
       initialData.length > 0
     ) {
-      setPrograms(
-        initialData
-      );
-
-      setLoading(false);
-
       return;
     }
 
@@ -205,10 +199,6 @@ export default function Campaign({
 
     async function fetchPrograms() {
       try {
-        setLoading(true);
-
-        setError('');
-
         const response =
           await fetch(
             '/api/programs',

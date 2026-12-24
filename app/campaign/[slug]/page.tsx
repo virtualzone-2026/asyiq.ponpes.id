@@ -55,9 +55,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
         if (typeof found.description === 'string') {
           campaignDesc = found.description.slice(0, 140) + '...';
         } else if (Array.isArray(found.description)) {
-          const plainText = found.description
-            .filter((block: any) => block._type === 'block' && block.children)
-            .map((block: any) => block.children.map((child: any) => child.text).join(''))
+          const plainText = (found.description as { _type: string; children?: { text?: string }[] }[])
+            .filter((block) => block?._type === 'block' && Array.isArray(block.children))
+            .map((block) => block.children?.map(child => child?.text).join(''))
             .join(' ');
           if (plainText) campaignDesc = plainText.slice(0, 140) + '...';
         }
@@ -66,7 +66,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       // Pilih gambar mana pun yang sukses terisi dari CMS Sanity
       const finalSanityImage = found.mainImageUrl || found.imageUrl || found.thumbnailUrl || found.bannerUrl;
       if (finalSanityImage) {
-        imageUrl = `${finalSanityImage}?format=jpg&w=1200&h=630&fit=crop`;
+        imageUrl = `${finalSanityImage}?fm=jpg&w=1200&h=630&fit=crop`;
       }
     }
   } catch (error) {
@@ -75,7 +75,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   // ABSOLUTE JAMINAN: Jika database kosong/eror, paksa pakai gambar asset blog yang terbukti sukses lolos WhatsApp
   if (!imageUrl) {
-    imageUrl = 'https://cdn.sanity.io/images/61d8vnuq/production/54504f4c2810fb8bece0e88229ef5e2ad6f0ba8c-1200x630.jpg?format=jpg';
+    imageUrl = 'https://cdn.sanity.io/images/61d8vnuq/production/54504f4c2810fb8bece0e88229ef5e2ad6f0ba8c-1200x630.jpg?fm=jpg';
   }
 
   return {

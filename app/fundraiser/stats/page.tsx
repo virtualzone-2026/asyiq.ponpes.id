@@ -531,7 +531,7 @@ export default function FundraiserStatsPage() {
   // CALCULATIONS
   // ========================================================
 
-  const withdrawals = stats?.withdrawals || [];
+  const withdrawals = useMemo(() => stats?.withdrawals ?? [], [stats?.withdrawals]);
 
   const commissionRate = stats?.commissionRate ?? 0.1;
 

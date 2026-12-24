@@ -6,7 +6,7 @@ import { Calendar } from 'lucide-react';
 interface RelatedNewsProps {
   currentSlug: string;
   category: string;
-  allNews: any[];
+  allNews: {id?:string; title?:string; slug?:unknown; category?:unknown; publishedAt?:string; imageUrl?:string}[];
 }
 
 export default function RelatedNews({ currentSlug, category, allNews }: RelatedNewsProps) {
@@ -14,10 +14,10 @@ export default function RelatedNews({ currentSlug, category, allNews }: RelatedN
   if (!allNews || !Array.isArray(allNews) || allNews.length === 0) return null;
 
   // 🚀 FIXED: Fungsi pembantu aman untuk mengekstrak string dari field teks/objek manapun (Anti-Crash)
-  const extractString = (val: any): string => {
+  const extractString = (val: unknown): string => {
     if (!val) return '';
     if (typeof val === 'string') return val.trim();
-    if (typeof val === 'object' && val.current) return String(val.current).trim();
+    if (typeof val === 'object' && 'current' in val && val.current) return String(val.current).trim();
     return ''; // Mengembalikan string kosong jika tipe datanya berupa objek mentah Sanity {_ref, _type}
   };
 
@@ -25,7 +25,7 @@ export default function RelatedNews({ currentSlug, category, allNews }: RelatedN
   const targetCategory = extractString(category).toLowerCase();
 
   // 1. Ambil artikel dengan kategori serupa (kecuali artikel aktif yang sedang dibaca)
-  const related = allNews.filter((post: any) => {
+  const related = allNews.filter((post) => {
     const postSlug = extractString(post?.slug);
     const postCategory = extractString(post?.category).toLowerCase();
 
@@ -38,12 +38,12 @@ export default function RelatedNews({ currentSlug, category, allNews }: RelatedN
   });
 
   // 2. Ambil artikel berita terbaru lainnya sebagai cadangan slot jika kategori sejenis kurang dari 3
-  const fallback = allNews.filter((post: any) => {
+  const fallback = allNews.filter((post) => {
     const postSlug = extractString(post?.slug);
     return (
       postSlug !== '' &&
       postSlug !== activeSlug &&
-      !related.some((r: any) => r.id === post.id)
+      !related.some((r) => extractString(r.slug) === postSlug)
     );
   });
 

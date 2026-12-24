@@ -15,17 +15,7 @@ const SANITY_DATASET =
 const SANITY_TOKEN =
   process.env.SANITY_API_WRITE_TOKEN || '';
 
-const PAKASIR_API_KEY =
-  process.env.PAKASIR_API_KEY || '';
-
-const PAKASIR_WEBHOOK_SECRET =
-  process.env.PAKASIR_WEBHOOK_SECRET || '';
-
 const PAKASIR_PROJECT = process.env.PAKASIR_PROJECT_SLUG?.trim() || 'pondok-pesantren-aasyiqul-quran';
-
-const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ||
-  'https://www.asyiq.ponpes.id';
 
 // ============================================================================
 // SANITY CLIENT
@@ -91,22 +81,6 @@ interface FundraiserDocument {
   _id: string;
   name?: string;
   phone?: string;
-}
-
-interface PakasirStatusResponse {
-  txn_id?: string;
-  project?: string;
-  order_id?: string;
-  amount?: number;
-  fee?: number;
-  total_payment?: number;
-  payment_method?: string;
-  status?: string;
-  completed_at?: string;
-  is_sandbox?: boolean;
-
-  message?: string;
-  error?: string;
 }
 
 // ============================================================================
@@ -498,7 +472,7 @@ export async function processSuccessfulPayment(data: {
   // CARI TRANSAKSI
   // ==========================================================================
 
-  let transaction =
+  const transaction =
     await findTransaction(
       txnId,
       orderId
@@ -882,11 +856,11 @@ export async function processSuccessfulPayment(data: {
       `✅ PEMBAYARAN BERHASIL: ${orderId}`
     );
 
-  } catch (firstError: any) {
+  } catch (firstError) {
 
     console.error(
       '⚠️ COMMIT PERTAMA GAGAL:',
-      firstError?.message ||
+      firstError instanceof Error ? firstError.message :
       firstError
     );
 

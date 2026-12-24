@@ -20,20 +20,20 @@ export default function Footer() {
               <div className="relative h-11 w-auto flex items-center overflow-hidden">
                 <img 
                   src="/images/asyiq.png" 
-                  alt="Logo Pondok Pesantren 'Aasyiqul Qur'an" 
+                  alt="Logo Pondok Pesantren ‘Aasyiqul Qur’an"
                   className="h-full w-auto object-contain"
                 />
               </div>
             </div>
-            <p className="text-xs text-gray-400 leading-relaxed font-medium">
-              Platform resmi Pondok Pesantren 'Aasyiqul Qur'an. Menjembatani kebaikan Anda melalui penyaluran infak, donasi pendidikan, dan wakaf yang aman, transparan, dan amanah.
+            <p className="text-xs text-gray-600 leading-relaxed font-medium">
+              Platform resmi Pondok Pesantren ‘Aasyiqul Qur’an. Menjembatani kebaikan Anda melalui penyaluran infak, donasi pendidikan, dan wakaf yang aman, transparan, dan amanah.
             </p>
           </div>
 
           {/* Kolom 2: Tautan Navigasi Cepat */}
           <div>
             <h3 className="text-xs font-bold text-gray-800 uppercase tracking-wider mb-4">Navigasi</h3>
-            <ul className="space-y-2 text-xs font-semibold text-gray-400">
+            <ul className="space-y-2 text-xs font-semibold text-gray-600">
               <li>
                 <Link href="/" className="hover:text-emerald-600 transition-colors">Beranda</Link>
               </li>
@@ -55,7 +55,7 @@ export default function Footer() {
           {/* Kolom 3: Kategori Program */}
           <div>
             <h3 className="text-xs font-bold text-gray-800 uppercase tracking-wider mb-4">Kategori</h3>
-            <ul className="space-y-2 text-xs font-semibold text-gray-400">
+            <ul className="space-y-2 text-xs font-semibold text-gray-600">
               <li>
                 <Link href="/kalkulator" className="hover:text-emerald-600 transition-colors">Kalkulator Zakat</Link>
               </li>
@@ -74,10 +74,10 @@ export default function Footer() {
           {/* Kolom 4: Kontak & Media Sosial */}
           <div>
             <h3 className="text-xs font-bold text-gray-800 uppercase tracking-wider mb-4">Hubungi Kami</h3>
-            <ul className="space-y-2 text-xs font-medium text-gray-400 leading-relaxed">
+            <ul className="space-y-2 text-xs font-medium text-gray-600 leading-relaxed">
               <li>
                 <span className="font-bold text-gray-700 block">Alamat Pesantren:</span>
-                Pondok Pesantren 'Aasyiqul Qur'an
+                Pondok Pesantren ‘Aasyiqul Qur’an
               </li>
               <li>
                 <span className="font-bold text-gray-700 block">WhatsApp:</span>
@@ -91,7 +91,7 @@ export default function Footer() {
         </div>
 
         {/* Garis Pembatas Bawah */}
-        <div className="border-t border-gray-100 pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-[11px] font-semibold text-gray-400">
+        <div className="border-t border-gray-100 pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-[11px] font-semibold text-gray-600">
           
           {/* Hak Cipta */}
           <div>

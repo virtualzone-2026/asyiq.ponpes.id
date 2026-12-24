@@ -831,7 +831,7 @@ export async function POST(request: Request) {
 
     const createdWithdrawal =
       result.results?.find(
-        (item: any) =>
+        (item) =>
           item.operation === 'create'
       );
 
@@ -895,7 +895,7 @@ export async function POST(request: Request) {
 
       201
     );
-  } catch (error: any) {
+  } catch (error) {
     console.error(
       '🔥 API Fundraiser Withdraw Error:',
       error
@@ -911,7 +911,7 @@ export async function POST(request: Request) {
     // ======================================================
 
     const message = String(
-      error?.message || ''
+      error instanceof Error ? error.message : ''
     ).toLowerCase();
 
     if (

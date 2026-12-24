@@ -42,7 +42,7 @@ export async function GET(
           }
         }
       },
-      "allNews": *[_type == "news"] | order(publishedAt desc)[0..5] {
+      "allNews": *[_type == "news" && defined(slug.current) && defined(title)] | order(publishedAt desc)[0..5] {
         "id": _id,
         title,
         "slug": slug.current,
@@ -84,8 +84,8 @@ export async function GET(
       }
     );
 
-  } catch (error: any) {
+  } catch (error) {
     console.error('🔥 API Detail News Error:', error);
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+    return NextResponse.json({ success: false, error: 'Berita belum dapat dimuat.' }, { status: 500 });
   }
 }

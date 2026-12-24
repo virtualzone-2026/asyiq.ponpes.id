@@ -15,7 +15,7 @@ const nextConfig: NextConfig = {
   },
   // 🚀 PERBAIKAN: Objek turbopack diletakkan di root sesuai instruksi log eror Next.js 16
   turbopack: {},
-} as any;
+};
 
 export default withPWA({
   dest: "public",

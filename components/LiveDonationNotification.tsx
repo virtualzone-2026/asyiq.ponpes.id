@@ -53,6 +53,9 @@ export default function LiveDonationNotification({
     pathname?.startsWith('/fundraiser/');
 
   const shouldHideNotification =
+    pathname === '/payment' ||
+    pathname === '/thank-you' ||
+    pathname?.startsWith('/pay-qris/') ||
     isStudioRoute ||
     isAdminRoute ||
     isFundraiserRoute;
@@ -67,16 +70,9 @@ export default function LiveDonationNotification({
       !donations ||
       donations.length === 0
     ) {
-      setIsVisible(false);
       return;
     }
 
-    // Pastikan index tetap valid
-    setCurrentIndex((prev) =>
-      prev >= donations.length ? 0 : prev
-    );
-
-    let initialTimer: ReturnType<typeof setTimeout>;
     let hideTimer: ReturnType<typeof setTimeout>;
     let nextTimer: ReturnType<typeof setTimeout>;
 
@@ -113,7 +109,7 @@ export default function LiveDonationNotification({
     };
 
     // Popup pertama jangan langsung muncul
-    initialTimer = setTimeout(() => {
+    const initialTimer = setTimeout(() => {
       showNotification();
     }, INITIAL_DELAY);
 
@@ -142,7 +138,7 @@ export default function LiveDonationNotification({
   }
 
   const currentDonation =
-    donations[currentIndex];
+    donations[currentIndex % donations.length];
 
   if (!currentDonation) {
     return null;
