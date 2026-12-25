@@ -189,9 +189,6 @@ export default async function PetaSitusPage() {
           w-full
           bg-white
 
-          px-4
-          sm:px-6
-
           pt-6
           md:pt-8
         "
@@ -202,9 +199,7 @@ export default async function PetaSitusPage() {
             isolate
             overflow-hidden
 
-            mx-auto
-            w-full
-            max-w-5xl
+            site-width
 
             rounded-2xl
             md:rounded-[24px]
@@ -396,13 +391,9 @@ export default async function PetaSitusPage() {
 
       <section
         className="
-          mx-auto
 
-          w-full
-          max-w-5xl
+          site-width
 
-          px-4
-          sm:px-6
 
           py-10
           md:py-12

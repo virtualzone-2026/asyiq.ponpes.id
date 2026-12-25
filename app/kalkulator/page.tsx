@@ -8,8 +8,8 @@ export const metadata = {
 
 export default function KalkulatorPage() {
   return (
-    <div className="min-h-screen bg-gray-50 px-4 md:px-16 py-16 text-center">
-      <div className="max-w-3xl mx-auto space-y-4 mb-8">
+    <div className="min-h-screen bg-gray-50 site-width py-16 text-center">
+      <div className="space-y-4 mb-8">
         <h1 className="text-2xl md:text-3xl font-extrabold text-[#333333] tracking-tight">
           🧮 Kalkulator Zakat Digital
         </h1>

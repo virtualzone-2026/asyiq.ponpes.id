@@ -1,5 +1,6 @@
 'use client';
 
+import ContentImage from '@/components/ContentImage';
 import React, {
   useEffect,
   useMemo,
@@ -630,20 +631,12 @@ export default function Campaign({
 
                       <div className="relative rounded-2xl h-40 md:h-44 w-full overflow-hidden bg-gray-100 border-b border-gray-100">
 
-                        <img
+                        <ContentImage
+                          sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 336px"
                           src={image}
                           alt={title}
                           loading="lazy"
                           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                          onError={(
-                            event
-                          ) => {
-                            if (event.currentTarget.getAttribute('src') !== FALLBACK_IMAGE) {
-                    event.currentTarget.src = FALLBACK_IMAGE;
-                  } else {
-                    event.currentTarget.hidden = true;
-                  }
-                          }}
                         />
 
                         {/* CATEGORY */}

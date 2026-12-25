@@ -247,7 +247,7 @@ export default function TotalAccumulationWidget() {
 
   if (loading) {
     return (
-      <section className="w-full max-w-7xl mx-auto px-4 md:px-8 py-4">
+      <section className="site-width py-4">
         <div className="grid grid-cols-1 md:grid-cols-3 border border-gray-100 bg-white divide-y md:divide-y-0 md:divide-x divide-gray-100">
           {[1, 2, 3].map((item) => (
             <div
@@ -271,7 +271,7 @@ export default function TotalAccumulationWidget() {
   // ==========================================================
 
   return (
-    <section className="w-full max-w-7xl mx-auto px-4 md:px-8 py-4">
+    <section className="site-width py-4">
 
       {/* ======================================================
           STATISTICS

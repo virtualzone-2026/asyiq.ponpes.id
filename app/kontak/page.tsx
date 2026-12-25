@@ -206,15 +206,11 @@ export default function KontakPage() {
 
       <section
         className="
-          mx-auto
           grid
-          w-full
-          max-w-5xl
+          site-width
           grid-cols-1
           gap-5
-          px-4
           py-10
-          sm:px-6
           md:grid-cols-2
           md:gap-6
           md:py-14
@@ -669,12 +665,8 @@ export default function KontakPage() {
 
       <section
         className="
-          mx-auto
-          w-full
-          max-w-5xl
-          px-4
+          site-width
           pb-12
-          sm:px-6
           md:pb-16
         "
       >

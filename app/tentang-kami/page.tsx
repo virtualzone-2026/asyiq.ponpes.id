@@ -272,11 +272,9 @@ export default function TentangKamiPage() {
 
       <section
         className="
-          mx-auto
 
           grid
-          w-full
-          max-w-5xl
+          site-width
 
           grid-cols-1
 
@@ -284,9 +282,7 @@ export default function TentangKamiPage() {
           lg:grid-cols-3
           lg:gap-10
 
-          px-4
           py-12
-          sm:px-6
           md:py-16
         "
       >

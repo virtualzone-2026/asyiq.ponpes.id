@@ -11,7 +11,7 @@ export default async function SearchPage({ searchParams }: {
   const query = (Array.isArray(q) ? q[0] : q)?.trim() || '';
   const results = query ? await searchContent(clientPublik, query).catch(() => null) : [];
   return (
-    <section className="mx-auto max-w-3xl px-5 py-14">
+    <section className="site-width py-14">
       <h1 className="text-3xl font-bold tracking-tight text-emerald-950">Cari program dan artikel</h1>
       <form role="search" action="/search" className="my-7 flex gap-2">
         <input key={query} name="q" type="search" required defaultValue={query} aria-label="Kata kunci"
