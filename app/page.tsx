@@ -149,9 +149,9 @@ export default function HomePage() {
           3. MAIN CONTENT
           ===================================================================== */}
 
-      <section className="bg-gray-50 px-4 sm:px-6 lg:px-8 py-10 md:py-14">
+      <section className="bg-gray-50 py-10 md:py-14">
 
-        <div className="max-w-7xl mx-auto space-y-14 md:space-y-16">
+        <div className="site-width space-y-14 md:space-y-16">
 
           {/* =================================================================
               PROGRAM PESANTREN & GALANG DANA

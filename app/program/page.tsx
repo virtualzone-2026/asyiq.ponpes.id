@@ -5,9 +5,8 @@ export default async function ProgramPage() {
   const initialPrograms = await getPrograms().catch(() => []);
   return (
     // 🚀 FIXED: Menyelaraskan md:px-12 menjadi md:px-16 agar presisi lurus simetris dengan halaman Home & Blog
-    <div className="min-h-screen bg-gray-50 px-4 md:px-16 py-12">
-      {/* 🚀 FIXED: Mengubah max-w-6xl menjadi max-w-5xl agar selaras 100% dengan Header & Footer */}
-      <div className="max-w-5xl mx-auto space-y-10">
+    <div className="min-h-screen bg-gray-50 py-12">
+      <div className="site-width space-y-10">
         
         {/* ===================================================================
             HEADER JUDUL HALAMAN (MINIMALIS & TEGAS)

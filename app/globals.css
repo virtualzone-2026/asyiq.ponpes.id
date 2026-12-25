@@ -1,5 +1,15 @@
 @import "tailwindcss";
 
+/* Footer content width: 72rem including 3rem gutters on each side. */
+.site-width {
+  margin-inline: auto;
+  width: min(66rem, calc(100% - 2rem));
+}
+
+@media (min-width: 48rem) {
+  .site-width { width: min(66rem, calc(100% - 6rem)); }
+}
+
 :root {
   color-scheme: light;
   --background: #ffffff;

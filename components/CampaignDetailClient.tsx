@@ -1,5 +1,6 @@
 'use client';
 
+import ContentImage from '@/components/ContentImage';
 import React, { useEffect, useState, useRef } from 'react';
 import { PortableText } from '@portabletext/react';
 
@@ -249,19 +250,13 @@ const portableTextComponents: import('@portabletext/react').PortableTextComponen
 
       return (
         <figure className="my-7 space-y-2 w-full">
-          <div className="overflow-hidden bg-gray-50 border border-gray-100 shadow-sm aspect-[16/9]">
-            <img
+          <div className="relative overflow-hidden bg-gray-50 border border-gray-100 shadow-sm aspect-[16/9]">
+            <ContentImage
+              sizes="(max-width: 1023px) 100vw, 694px"
               src={imageUrl}
               alt={alt}
               loading="lazy"
               className="w-full h-full object-cover"
-              onError={(event) => {
-                if (event.currentTarget.getAttribute('src') !== FALLBACK_IMAGE) {
-                    event.currentTarget.src = FALLBACK_IMAGE;
-                  } else {
-                    event.currentTarget.hidden = true;
-                  }
-              }}
             />
           </div>
 
@@ -1468,9 +1463,9 @@ export default function CampaignDetailClient({
   // ==========================================================================
 
   return (
-    <main className="min-h-screen bg-gray-50 py-8 px-4 md:px-16 pb-36 lg:pb-8">
+    <main className="min-h-screen bg-gray-50 py-8 pb-36 lg:pb-8">
 
-      <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="site-width grid grid-cols-1 lg:grid-cols-3 gap-8">
 
         {/* ===================================================================
             MAIN CONTENT
@@ -1524,9 +1519,10 @@ export default function CampaignDetailClient({
 
           {/* IMAGE */}
 
-          <figure className="overflow-hidden bg-gray-100 aspect-[16/9] w-full shadow-sm border border-gray-200/60">
+          <figure className="relative overflow-hidden bg-gray-100 aspect-[16/9] w-full shadow-sm border border-gray-200/60">
 
-            <img
+            <ContentImage
+              sizes="(max-width: 1023px) 100vw, 694px"
               src={
                 programImage
               }
@@ -1536,15 +1532,6 @@ export default function CampaignDetailClient({
               }
               loading="eager"
               className="w-full h-full object-cover"
-              onError={(
-                event
-              ) => {
-                if (event.currentTarget.getAttribute('src') !== FALLBACK_IMAGE) {
-                    event.currentTarget.src = FALLBACK_IMAGE;
-                  } else {
-                    event.currentTarget.hidden = true;
-                  }
-              }}
             />
 
           </figure>

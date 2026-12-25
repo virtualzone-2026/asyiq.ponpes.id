@@ -1,5 +1,6 @@
 'use client';
 
+import ContentImage from '@/components/ContentImage';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { PortableText } from '@portabletext/react';
@@ -333,22 +334,14 @@ const portableTextComponents: import('@portabletext/react').PortableTextComponen
       return (
         <figure className="my-7 space-y-2 w-full">
 
-          <div className="overflow-hidden bg-gray-50 border border-gray-100 shadow-sm aspect-[16/9] md:aspect-[21/9]">
+          <div className="relative overflow-hidden bg-gray-50 border border-gray-100 shadow-sm aspect-[16/9] md:aspect-[21/9]">
 
-            <img
+            <ContentImage
+              sizes="(max-width: 1023px) 100vw, 694px"
               src={imageUrl}
               alt={altText}
               loading="lazy"
               className="w-full h-full object-cover"
-              onError={(
-                event
-              ) => {
-                if (event.currentTarget.getAttribute('src') !== FALLBACK_IMAGE) {
-                    event.currentTarget.src = FALLBACK_IMAGE;
-                  } else {
-                    event.currentTarget.hidden = true;
-                  }
-              }}
             />
 
           </div>
@@ -714,9 +707,9 @@ export default function BlogDetailClient({
   // ==========================================================================
 
   return (
-    <main className="min-h-screen bg-white py-8 md:py-10 px-4 md:px-16">
+    <main className="min-h-screen bg-white py-8 md:py-10">
 
-      <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-10">
+      <div className="site-width grid grid-cols-1 lg:grid-cols-3 gap-10">
 
         {/* ===================================================================
             MAIN ARTICLE
@@ -839,9 +832,10 @@ export default function BlogDetailClient({
 
           <figure className="space-y-2 w-full">
 
-            <div className="overflow-hidden bg-gray-100 aspect-[16/9] w-full shadow-sm border border-gray-200/60">
+            <div className="relative overflow-hidden bg-gray-100 aspect-[16/9] w-full shadow-sm border border-gray-200/60">
 
-              <img
+              <ContentImage
+                sizes="(max-width: 1023px) 100vw, 694px"
                 src={
                   mainImage
                 }
@@ -850,15 +844,6 @@ export default function BlogDetailClient({
                 }
                 loading="eager"
                 className="w-full h-full object-cover"
-                onError={(
-                  event
-                ) => {
-                  if (event.currentTarget.getAttribute('src') !== FALLBACK_IMAGE) {
-                    event.currentTarget.src = FALLBACK_IMAGE;
-                  } else {
-                    event.currentTarget.hidden = true;
-                  }
-                }}
               />
 
             </div>

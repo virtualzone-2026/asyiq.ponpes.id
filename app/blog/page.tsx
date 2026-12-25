@@ -1,5 +1,6 @@
 'use client';
 
+import ContentImage from '@/components/ContentImage';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 
@@ -200,9 +201,9 @@ export default function BlogPage() {
           HERO / HEADLINE
           ===================================================================== */}
 
-      <section className="px-4 md:px-16 py-8 md:py-12 bg-gray-50/60 border-b border-gray-100">
+      <section className="py-8 md:py-12 bg-gray-50/60 border-b border-gray-100">
 
-        <div className="max-w-5xl mx-auto">
+        <div className="site-width">
 
           <Link
             href={`/blog/${heroPost.slug}`}
@@ -217,14 +218,12 @@ export default function BlogPage() {
 
               <div className="relative aspect-[16/9] rounded-2xl overflow-hidden shadow-sm border border-gray-200/80 bg-gray-100">
 
-                <img
+                <ContentImage
+                  sizes="(max-width: 1023px) 100vw, 600px"
                   src={getImage(heroPost)}
                   alt={heroPost.title}
                   loading="eager"
                   className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500"
-                  onError={(event) => {
-                    event.currentTarget.src = FALLBACK_IMAGE;
-                  }}
                 />
 
                 {/* Label */}
@@ -321,9 +320,9 @@ export default function BlogPage() {
           INFORMASI TERKINI
           ===================================================================== */}
 
-      <section className="px-4 md:px-16 py-10 md:py-12">
+      <section className="py-10 md:py-12">
 
-        <div className="max-w-5xl mx-auto space-y-8">
+        <div className="site-width space-y-8">
 
           {/* ===============================================================
               SECTION HEADER
@@ -367,14 +366,12 @@ export default function BlogPage() {
 
                   <div className="relative aspect-[16/10] overflow-hidden bg-gray-50 border-b border-gray-100">
 
-                    <img
+                    <ContentImage
+                      sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 336px"
                       src={getImage(post)}
                       alt={post.title}
                       loading="lazy"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      onError={(event) => {
-                        event.currentTarget.src = FALLBACK_IMAGE;
-                      }}
                     />
 
                     {/* Category */}

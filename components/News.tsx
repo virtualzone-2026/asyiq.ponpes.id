@@ -1,5 +1,6 @@
 'use client';
 
+import ContentImage from '@/components/ContentImage';
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 
@@ -54,7 +55,8 @@ export default function News() {
           >
             {/* Wrapper Gambar Miniatur Berita: rounded-2xl di sini */}
             <div className="relative aspect-[16/10] w-full rounded-2xl overflow-hidden bg-gray-100 shadow-sm border border-gray-100">
-              <img
+              <ContentImage
+                sizes="(max-width: 639px) 100vw, (max-width: 767px) 50vw, 246px"
                 src={news.image || '/images/og-banner.jpg'}
                 alt={news.title}
                 className="object-cover w-full h-full group-hover:scale-105 transition duration-500"

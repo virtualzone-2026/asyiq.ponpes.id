@@ -771,8 +771,8 @@ export default function FundraiserStatsPage() {
   // ========================================================
 
   return (
-    <main className="min-h-screen bg-[#f7f8fa] px-4 py-8 md:py-12">
-      <div className="mx-auto w-full max-w-5xl">
+    <main className="min-h-screen bg-[#f7f8fa] py-8 md:py-12">
+      <div className="site-width">
 
         {/* ==================================================
             HEADER

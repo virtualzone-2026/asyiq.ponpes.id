@@ -30,16 +30,16 @@ export default function Header() {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-emerald-950/10 bg-white/95 shadow-[0_4px_24px_rgba(3,51,36,0.04)] backdrop-blur-xl">
-      <div className="mx-auto flex h-[76px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+      <div className="site-width flex h-[76px] items-center justify-between gap-3">
         <Link href="/" onClick={() => setMenuOpen(false)} className="flex min-w-0 shrink-0 items-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-600" aria-label="Beranda Aasyiqul Qur'an">
-          <Image src="/images/asyiq.png" alt="Pondok Pesantren Aasyiqul Qur'an" width={170} height={52} sizes="170px" className="h-auto max-h-12 w-auto max-w-[155px] object-contain sm:max-w-[170px]" loading="eager" />
+          <Image src="/images/asyiq.png" alt="Pondok Pesantren Aasyiqul Qur'an" width={1565} height={367} sizes="170px" className="h-auto max-h-12 w-auto max-w-[155px] object-contain sm:max-w-[170px]" loading="eager" />
         </Link>
 
         <nav className="hidden items-center gap-1 xl:flex" aria-label="Navigasi utama">
           {navigation.map(({ href, label }) => {
             const active = (href === '/program' && pathname.startsWith('/campaign/')) || pathname === href || (href !== '/' && pathname?.startsWith(`${href}/`));
             return (
-              <Link key={href} href={href} aria-current={active ? 'page' : undefined} className={`rounded-full px-3.5 py-2 text-[13px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-emerald-600 ${active ? 'bg-emerald-50 text-emerald-800' : 'text-slate-600 hover:bg-emerald-50 hover:text-emerald-800'}`}>
+              <Link key={href} href={href} aria-current={active ? 'page' : undefined} className={`rounded-full px-2.5 py-2 text-[13px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-emerald-600 ${active ? 'bg-emerald-50 text-emerald-800' : 'text-slate-600 hover:bg-emerald-50 hover:text-emerald-800'}`}>
                 {label}
               </Link>
             );
@@ -62,19 +62,19 @@ export default function Header() {
       </div>
 
       {menuOpen && (
-        <div id="mobile-site-menu" className="max-h-[calc(100dvh-76px)] overflow-y-auto border-t border-slate-100 bg-white px-4 pb-5 pt-3 shadow-xl xl:hidden">
-          <nav aria-label="Navigasi seluler" className="mx-auto flex max-w-7xl flex-col gap-1">
+        <div id="mobile-site-menu" className="max-h-[calc(100dvh-76px)] overflow-y-auto border-t border-slate-100 bg-white pb-5 pt-3 shadow-xl xl:hidden">
+          <nav aria-label="Navigasi seluler" className="mx-auto flex site-width flex-col gap-1">
             {navigation.map(({ href, label }) => {
               const active = (href === '/program' && pathname.startsWith('/campaign/')) || pathname === href || (href !== '/' && pathname?.startsWith(`${href}/`));
               return <Link key={href} href={href} aria-current={active ? 'page' : undefined} onClick={() => setMenuOpen(false)} className={`rounded-xl px-4 py-3 text-sm font-semibold ${active ? 'bg-emerald-50 text-emerald-800' : 'text-slate-700 hover:bg-slate-50'}`}>{label}</Link>;
             })}
           </nav>
-          <form onSubmit={handleSearchSubmit} role="search" className="mx-auto mt-4 flex max-w-7xl gap-2">
+          <form onSubmit={handleSearchSubmit} role="search" className="mx-auto mt-4 flex site-width gap-2">
             <label htmlFor="mobile-site-search" className="sr-only">Cari program atau artikel</label>
             <input id="mobile-site-search" type="search" value={searchQuery} onChange={event => setSearchQuery(event.target.value)} placeholder="Cari program atau artikel..." className="min-w-0 flex-1 rounded-xl border border-slate-200 px-4 py-3 text-sm text-slate-900 outline-none focus:border-emerald-500" />
             <button type="submit" aria-label="Cari" className="rounded-xl bg-emerald-800 px-4 text-white"><Search className="h-5 w-5" /></button>
           </form>
-          <Link href="/program" onClick={() => setMenuOpen(false)} className="mx-auto mt-3 flex max-w-7xl items-center justify-center gap-2 rounded-xl bg-emerald-800 px-4 py-3 text-sm font-bold text-white sm:hidden">Donasi Sekarang <ArrowRight className="h-4 w-4" /></Link>
+          <Link href="/program" onClick={() => setMenuOpen(false)} className="mx-auto mt-3 flex site-width items-center justify-center gap-2 rounded-xl bg-emerald-800 px-4 py-3 text-sm font-bold text-white sm:hidden">Donasi Sekarang <ArrowRight className="h-4 w-4" /></Link>
         </div>
       )}
     </header>

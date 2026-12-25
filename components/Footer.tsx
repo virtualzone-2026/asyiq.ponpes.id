@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 
 export default function Footer() {
@@ -8,7 +9,7 @@ export default function Footer() {
 
   return (
     <footer className="w-full bg-white border-t border-gray-100 mt-auto shrink-0 pt-16 pb-8">
-      <div className="max-w-6xl mx-auto px-4 md:px-12">
+      <div className="site-width">
         
         {/* Grid Area Atas */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
@@ -18,8 +19,8 @@ export default function Footer() {
             {/* 🚀 FIXED AREA LOGO: Murni merender file image logo asli tanpa teks duplikat */}
             <div className="flex items-center">
               <div className="relative h-11 w-auto flex items-center overflow-hidden">
-                <img 
-                  src="/images/asyiq.png" 
+                <Image width={1565} height={367} sizes="188px"
+                  src="/images/asyiq.png"
                   alt="Logo Pondok Pesantren ‘Aasyiqul Qur’an"
                   className="h-full w-auto object-contain"
                 />

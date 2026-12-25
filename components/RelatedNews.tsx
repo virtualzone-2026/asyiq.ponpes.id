@@ -1,5 +1,6 @@
 'use client';
 
+import ContentImage from '@/components/ContentImage';
 import React from 'react';
 import { Calendar } from 'lucide-react';
 
@@ -78,7 +79,8 @@ export default function RelatedNews({ currentSlug, category, allNews }: RelatedN
             >
               {/* Thumbnail Image */}
               <div className="rounded-xl overflow-hidden bg-gray-100 aspect-[16/10] w-full border border-gray-100 shadow-sm relative">
-                <img
+                <ContentImage
+                  sizes="(max-width: 639px) 100vw, 336px"
                   src={post.imageUrl || '/images/og-banner.jpg'}
                   alt={typeof post.title === 'string' ? post.title : 'Wasilah News'}
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"

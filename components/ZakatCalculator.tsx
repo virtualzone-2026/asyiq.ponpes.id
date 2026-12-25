@@ -62,7 +62,7 @@ export default function ZakatCalculator() {
   };
 
   return (
-    <div className="w-full max-w-3xl mx-auto bg-white border border-gray-200 rounded-none shadow-sm overflow-hidden">
+    <div className="w-full bg-white border border-gray-200 rounded-none shadow-sm overflow-hidden">
       {/* Tab Menu Utama */}
       <div className="flex border-b border-gray-200 text-xs font-bold text-gray-400">
         <button
