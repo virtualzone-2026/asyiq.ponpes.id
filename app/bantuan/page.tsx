@@ -96,10 +96,7 @@ export default function BantuanPage() {
             </h2>
 
             <p className="text-xs text-gray-600 leading-relaxed">
-              Pembayaran melalui QRIS dan Virtual Account biasanya
-              terdeteksi secara otomatis. Jika transaksi Anda belum
-              tercatat, silakan hubungi admin dan lampirkan bukti
-              pembayaran.
+              Setelah membayar melalui QRIS resmi lembaga, kirim nomor referensi dan waktu transaksi pada halaman pembayaran. Pengurus akan mencocokkan riwayat transaksi masuk sebelum mengonfirmasi. Jika sudah membayar, jangan membayar ulang.
             </p>
           </div>
 
@@ -117,9 +114,7 @@ export default function BantuanPage() {
             </h2>
 
             <p className="text-xs text-gray-600 leading-relaxed">
-              Pembayaran dapat dilakukan melalui metode yang tersedia
-              pada halaman program, seperti QRIS, mobile banking,
-              e-wallet, maupun Virtual Account.
+              Pembayaran menggunakan QRIS resmi lembaga dari aplikasi mobile banking atau e-wallet yang mendukung QRIS.
             </p>
           </div>
 

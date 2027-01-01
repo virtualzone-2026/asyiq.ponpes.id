@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:manual": "tsc --skipLibCheck --strict --esModuleInterop --target es2022 --module commonjs --outDir .test-build lib/manual-payment.ts lib/manual-approval.ts lib/manual-order-service.ts tests/manual-payment.test.ts && node --test .test-build/tests/manual-payment.test.js"
   },
   "dependencies": {
     "@ducanh2912/next-pwa": "^10.2.9",

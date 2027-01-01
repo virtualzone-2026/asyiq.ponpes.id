@@ -148,21 +148,11 @@ function getProgramSlug(value: unknown): string {
 }
 
 const PAYMENT_METHODS = [
-  { value: 'qris', label: 'QRIS (E-Wallet & M-Banking)' },
-  { value: 'payment_link', label: 'Pilih metode di halaman Pakasir' },
-  { value: 'bri_va', label: 'BRI Virtual Account' },
-  { value: 'bni_va', label: 'BNI Virtual Account' },
-  { value: 'cimb_niaga_va', label: 'CIMB Niaga Virtual Account' },
-  { value: 'permata_va', label: 'Permata Virtual Account' },
-  { value: 'maybank_va', label: 'Maybank Virtual Account' },
-  { value: 'bnc_va', label: 'Bank Neo Commerce Virtual Account' },
-  { value: 'artha_graha_va', label: 'Artha Graha Virtual Account' },
-  { value: 'sampoerna_va', label: 'Sahabat Sampoerna Virtual Account' },
+  { value: 'manual_qris', label: 'QRIS GoPay lembaga (verifikasi manual)' },
 ] as const;
 
-function paymentLimits(method: string) {
-  return { minimum: method === 'qris' || method === 'payment_link' ? 500 : 10000,
-    maximum: method === 'qris' ? 10000000 : 50000000 };
+function paymentLimits() {
+  return { minimum: 500, maximum: 10000000 };
 }
 
 function parseDonationAmount(value: string): number | null {
@@ -175,16 +165,8 @@ function validPaymentUrl(value: unknown): string | null {
   if (typeof value !== 'string') return null;
   try {
     const url = new URL(value, window.location.origin);
-    const internal = url.origin === window.location.origin && url.pathname === '/payment' && !!url.searchParams.get('order_id');
-    const gateway = url.protocol === 'https:' && url.hostname === 'app.pakasir.com' &&
-      !url.port && !url.username && !url.password && /^\/pay-v2\/[^/]+$/.test(url.pathname);
-    // Canonical www/non-www memakai origin yang sedang dibuka.
-    const canonical = ['asyiq.ponpes.id', 'www.asyiq.ponpes.id'].includes(window.location.hostname) &&
-      ['asyiq.ponpes.id', 'www.asyiq.ponpes.id'].includes(url.hostname) &&
-      url.protocol === 'https:' && !url.port && !url.username && !url.password &&
-      url.pathname === '/payment' && !!url.searchParams.get('order_id');
-    if (canonical) return `${window.location.origin}${url.pathname}${url.search}`;
-    return internal || gateway ? url.toString() : null;
+    return url.origin === window.location.origin && url.pathname === '/payment' &&
+      /^INV-QRIS-\d{13}-[a-f0-9]{32}$/.test(url.searchParams.get('order_id') || '') ? url.toString() : null;
   } catch { return null; }
 }
 
@@ -724,7 +706,7 @@ function DonationFormFields({
 
       <div>
         <label className="text-[11px] font-bold text-gray-500 block mb-1.5">
-          Nama Donatur
+          Nama Donatur (opsional, ditampilkan setelah terverifikasi)
         </label>
 
         <input
@@ -743,7 +725,7 @@ function DonationFormFields({
 
       <div>
         <label className="text-[11px] font-bold text-gray-500 block mb-1.5">
-          Nomor WhatsApp
+          Nomor WhatsApp (opsional)
         </label>
 
         <input
@@ -795,7 +777,7 @@ function DonationFormFields({
           <input
             type="text"
             inputMode="numeric"
-            placeholder={`Minimal ${paymentLimits(paymentMethod).minimum.toLocaleString('id-ID')}`}
+            placeholder={`Minimal ${paymentLimits().minimum.toLocaleString('id-ID')}`}
             className="w-full border border-gray-200 pl-9 pr-3.5 py-2.5 text-xs font-bold text-gray-800 focus:outline-emerald-500"
             value={amount}
             onChange={
@@ -806,7 +788,7 @@ function DonationFormFields({
         </div>
       </div>
 
-      <p className="text-xs text-gray-500">Minimal Rp {paymentLimits(paymentMethod).minimum.toLocaleString('id-ID')} · Maksimal Rp {paymentLimits(paymentMethod).maximum.toLocaleString('id-ID')}</p>
+      <p className="text-xs text-gray-500">Minimal Rp {paymentLimits().minimum.toLocaleString('id-ID')} · Maksimal Rp {paymentLimits().maximum.toLocaleString('id-ID')}</p>
       {checkoutError && <div role="alert" className="border border-red-200 bg-red-50 p-3 text-sm text-red-800 whitespace-pre-line break-words">{checkoutError}</div>}
       <button
         type="button"
@@ -820,8 +802,8 @@ function DonationFormFields({
       </button>
 
       <p className="text-[9px] leading-relaxed text-center text-gray-400">
-        Transaksi donasi
-        diproses melalui{' '}
+        Setelah scan QRIS, kirim nomor referensi pembayaran. Donasi tercatat setelah diverifikasi pengurus
+        melalui{' '}
         <span className="font-bold text-gray-500">
           {SITE_NAME}
         </span>
@@ -889,7 +871,7 @@ export default function CampaignDetailClient({
     paymentMethod,
     setPaymentMethod,
   ] =
-    useState('qris');
+    useState('manual_qris');
 
   const [
     activeTab,
@@ -999,7 +981,7 @@ export default function CampaignDetailClient({
     // AUTO REFRESH
     // ========================================================================
     //
-    // Webhook Pakasir dapat memperbarui Sanity beberapa detik setelah
+    // Verifikasi admin dapat memperbarui Sanity beberapa detik setelah
     // pembayaran. Karena itu halaman mengecek ulang setiap 10 detik.
     //
     // ========================================================================
@@ -1159,7 +1141,7 @@ export default function CampaignDetailClient({
     if (checkoutLock.current) return;
     setCheckoutError('');
     const numericAmount = parseDonationAmount(amount);
-    const limits = paymentLimits(paymentMethod);
+    const limits = paymentLimits();
     if (!PAYMENT_METHODS.some((method) => method.value === paymentMethod)) {
       setCheckoutError('Pilih metode pembayaran yang tersedia.'); return;
     }
@@ -1192,8 +1174,7 @@ export default function CampaignDetailClient({
           : typeof json?.message === 'string' ? json.message
           : `Server belum berhasil membuat pembayaran (HTTP ${response.status}).`;
         const invoice = typeof json?.orderId === 'string' ? `\nNo. pesanan: ${json.orderId}` : '';
-        const uncertain = json?.txnId || json?.code === 'PAKASIR_CONNECTION_FAILED';
-        throw new Error(`${message}${invoice}${uncertain ? '\nJika sudah membayar, jangan membayar ulang. Hubungi admin dengan nomor pesanan tersebut.' : ''}`);
+        throw new Error(`${message}${invoice}`);
       }
       const paymentUrl = validPaymentUrl(json.paymentUrl);
       if (!paymentUrl) throw new Error('Tautan pembayaran tidak valid. Hubungi admin sebelum mencoba transaksi lagi.');
@@ -1202,7 +1183,7 @@ export default function CampaignDetailClient({
     } catch (error: unknown) {
       const timeout = error instanceof Error && ['TimeoutError', 'AbortError'].includes(error.name);
       setCheckoutError(timeout
-        ? 'Waktu tunggu habis. Pesanan mungkin sudah dibuat. Periksa Pakasir atau hubungi admin sebelum mencoba kembali.'
+        ? 'Waktu tunggu habis. Pesanan mungkin sudah dibuat. Belum perlu membayar. Muat ulang halaman dan hubungi pengurus jika perlu.'
         : error instanceof TypeError
           ? 'Koneksi terputus. Pesanan mungkin sudah dibuat; periksa pembayaran atau hubungi admin sebelum mencoba kembali.'
           : error instanceof Error ? error.message : 'Pembayaran belum dapat diproses.');
