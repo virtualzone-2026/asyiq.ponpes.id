@@ -9,6 +9,7 @@ import laporan from './laporan';
 import category from './category';
 import news from './news';
 import donationTransaction from './donationTransaction';
+import manualPaymentClaim from './manualPaymentClaim';
 
 // =========================================================
 // SCHEMA FUNDRAISER
@@ -38,6 +39,7 @@ export const schemaTypes = [
   news,
 
   donationTransaction,
+  manualPaymentClaim,
 
   // =======================================================
   // FUNDRAISER

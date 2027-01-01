@@ -17,7 +17,7 @@ export default async function ProgramPage() {
             Semua Program Kebaikan
           </h1>
           <p className="text-gray-500 mt-1 font-medium text-sm">
-            Jelajahi dan salurkan infak terbaik Anda secara instan amanah melalui QRIS terintegrasi
+            Jelajahi dan salurkan infak terbaik Anda melalui QRIS resmi lembaga dengan verifikasi pengurus
           </p>
         </div>
 

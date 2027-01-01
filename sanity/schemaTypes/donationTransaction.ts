@@ -6,6 +6,21 @@ export default defineType({
   type: 'document',
 
   fields: [
+    defineField({name:'paymentProvider',title:'Penyedia pembayaran',type:'string',readOnly:true}),
+    defineField({name:'programName',title:'Nama program asal',type:'string',readOnly:true}),
+    defineField({name:'manualNeedsCorrection',title:'Perlu perbaikan laporan',type:'boolean',readOnly:true}),
+    defineField({name:'manualCorrectionAt',title:'Laporan dikembalikan pada',type:'datetime',readOnly:true}),
+    defineField({name:'programId',title:'ID program asal',type:'string',readOnly:true,hidden:true}),
+    defineField({name:'manualReportedAt',title:'Konfirmasi dilaporkan pada',type:'datetime',readOnly:true}),
+    defineField({name:'manualPaidAt',title:'Waktu bayar menurut donatur',type:'datetime',readOnly:true}),
+    defineField({name:'manualReferenceSuffix',title:'Empat karakter akhir referensi/RRN',type:'string',readOnly:true}),
+    defineField({name:'manualReferenceHash',title:'Hash referensi',type:'string',readOnly:true,hidden:true}),
+    defineField({name:'manualVerifiedAt',title:'Waktu verifikasi pengurus',type:'datetime',readOnly:true}),
+    defineField({name:'manualVerifiedBy',title:'ID pengurus yang memverifikasi',type:'string',readOnly:true}),
+    defineField({name:'manualFundraiserStatus',title:'Pencatatan fundraiser',type:'string',readOnly:true}),
+    defineField({name:'sheetSyncStatus',title:'Status pencatatan Sheet',type:'string',readOnly:true}),
+    defineField({name:'whatsappReceiptStatus',title:'Status kuitansi WhatsApp',type:'string',readOnly:true}),
+
     // ============================================================
     // IDENTITAS TRANSAKSI PAKASIR
     // ============================================================
@@ -39,12 +54,14 @@ export default defineType({
       name: 'donorName',
       title: 'Nama Donatur',
       type: 'string',
+      readOnly: true,
     }),
 
     defineField({
       name: 'donorPhone',
       title: 'Nomor WhatsApp Donatur',
       type: 'string',
+      readOnly: true,
     }),
 
     // ============================================================
@@ -280,9 +297,10 @@ export default defineType({
       status: 'status',
       paymentMethod: 'paymentMethod',
       txnId: 'txnId',
+      manualReportedAt: 'manualReportedAt',
     },
 
-    prepare({ title, orderId, amount, status, paymentMethod }) {
+    prepare({ title, orderId, amount, status, paymentMethod, manualReportedAt }) {
       const formattedAmount =
         typeof amount === 'number'
           ? new Intl.NumberFormat('id-ID').format(amount)
@@ -292,7 +310,7 @@ export default defineType({
         title: title || 'Hamba Allah',
         subtitle:
           `${orderId || '-'} • Rp ${formattedAmount} • ` +
-          `${paymentMethod || '-'} • ${status || 'pending'}`,
+          `${paymentMethod || '-'} • ${status === 'pending' && manualReportedAt ? 'menunggu verifikasi' : status || 'pending'}`,
         media: undefined,
       };
     },

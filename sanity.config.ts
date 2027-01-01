@@ -5,6 +5,8 @@ import { structureTool } from 'sanity/structure';
 import React from 'react';
 
 import { schemaTypes } from './sanity/schemaTypes';
+import { ConfirmManualDonation } from './sanity/actions/ConfirmManualDonation';
+import { ReturnManualReport } from './sanity/actions/ReturnManualReport';
 
 // =========================================================
 // CUSTOM THEME
@@ -77,10 +79,15 @@ export default defineConfig({
 
             // 5. DONATION TRANSACTION
             S.listItem()
-              .title('Donation Transaction')
+              .title('Konfirmasi QRIS Manual')
               .child(
-                S.documentTypeList('donationTransaction').title('Donation Transaction')
+                S.documentList().title('Menunggu verifikasi pengurus').schemaType('donationTransaction')
+                  .filter('_type == "donationTransaction" && paymentProvider == "gopay_manual" && status == "pending" && defined(manualReportedAt)')
+                  .defaultOrdering([{field:'manualReportedAt',direction:'desc'}])
               ),
+            S.listItem().title('Semua Transaksi Donasi').child(
+              S.documentTypeList('donationTransaction').title('Semua Transaksi Donasi')
+            ),
 
             S.divider(),
 
@@ -114,6 +121,10 @@ export default defineConfig({
   // SCHEMA
   // =========================================================
 
+  document: {
+    actions: (previous, context) => context.schemaType === 'donationTransaction' ? [ConfirmManualDonation, ReturnManualReport] : context.schemaType === 'manualPaymentClaim' ? [] : previous,
+    newDocumentOptions: (previous) => previous.filter(option => !['donationTransaction','manualPaymentClaim'].includes(option.templateId)),
+  },
   schema: {
     types: schemaTypes,
   },
