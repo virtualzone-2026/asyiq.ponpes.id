@@ -2,6 +2,7 @@
 
 import { NextResponse } from 'next/server';
 import { createClient } from '@sanity/client';
+import { COMMISSION_DONATION_FIELDS, COMMISSION_DONATION_MATCH, FUNDRAISER_PHONE_MATCH, resolveCommissionProfile, summarizeFundraiserCommission, summarizeCommissionBalance, type CommissionDonation } from '@/lib/fundraiser-commission';
 
 // ============================================================================
 // NEXT CONFIG
@@ -59,16 +60,14 @@ const serverClient = createClient({
 // CONFIG FUNDRAISER
 // ============================================================================
 
-const DEFAULT_COMMISSION_RATE = 0.1;
-
 const MINIMUM_WITHDRAWAL = Number(
   process.env.FUNDRAISER_MIN_WITHDRAWAL ||
     50000
 );
 
 const WITHDRAWAL_ENABLED =
-  process.env.FUNDRAISER_WITHDRAWAL_ENABLED !==
-  'false';
+  process.env.FUNDRAISER_WITHDRAWAL_ENABLED !== 'false' &&
+  !(process.env.VERCEL_ENV === 'preview' && SANITY_DATASET === 'production');
 
 // ============================================================================
 // TYPES
@@ -95,7 +94,7 @@ type FundraiserProfile = {
   accountNumber?: string;
 };
 
-type DonationItem = {
+type DonationItem = CommissionDonation & {
   _id?: string;
 
   donorName?: string;
@@ -255,165 +254,6 @@ function normalizeFundraiserStatus(
 }
 
 // ============================================================================
-// RESOLVE PROFILE
-// ============================================================================
-//
-// Sanity bisa memiliki:
-//
-// abc123
-//
-// dan:
-//
-// drafts.abc123
-//
-// Jika keduanya ditemukan, draft diprioritaskan.
-//
-// ============================================================================
-
-function resolveFundraiserProfile(
-  candidates:
-    | FundraiserProfile[]
-    | undefined
-): FundraiserProfile | null {
-  if (
-    !Array.isArray(candidates) ||
-    candidates.length === 0
-  ) {
-    return null;
-  }
-
-  /**
-   * Kelompokkan dokumen berdasarkan ID asli.
-   *
-   * drafts.abc123
-   *
-   * menjadi:
-   *
-   * abc123
-   */
-  const documents =
-    new Map<
-      string,
-      FundraiserProfile
-    >();
-
-  for (const candidate of candidates) {
-    if (!candidate?._id) {
-      continue;
-    }
-
-    const isDraft =
-      candidate._id.startsWith(
-        'drafts.'
-      );
-
-    const baseId =
-      candidate._id.replace(
-        /^drafts\./,
-        ''
-      );
-
-    const existing =
-      documents.get(baseId);
-
-    /**
-     * Jika belum ada → gunakan.
-     */
-    if (!existing) {
-      documents.set(
-        baseId,
-        candidate
-      );
-
-      continue;
-    }
-
-    /**
-     * Draft SELALU lebih diprioritaskan
-     * daripada versi published dengan ID yang sama.
-     */
-    if (isDraft) {
-      documents.set(
-        baseId,
-        candidate
-      );
-    }
-  }
-
-  const resolved =
-    Array.from(
-      documents.values()
-    );
-
-  if (resolved.length === 0) {
-    return null;
-  }
-
-  /**
-   * Jika ternyata terdapat beberapa dokumen
-   * fundraiser dengan nomor HP sama,
-   * gunakan yang terakhir diperbarui.
-   */
-  resolved.sort(
-    (a, b) => {
-      const aTime =
-        a._updatedAt
-          ? new Date(
-              a._updatedAt
-            ).getTime()
-          : 0;
-
-      const bTime =
-        b._updatedAt
-          ? new Date(
-              b._updatedAt
-            ).getTime()
-          : 0;
-
-      return bTime - aTime;
-    }
-  );
-
-  return resolved[0];
-}
-
-// ============================================================================
-// COMMISSION RATE
-// ============================================================================
-
-function normalizeCommissionRate(
-  input?: number | null
-): number {
-  const rate =
-    Number(input);
-
-  if (
-    !Number.isFinite(rate) ||
-    rate <= 0
-  ) {
-    return DEFAULT_COMMISSION_RATE;
-  }
-
-  /**
-   * 10 dianggap 10%.
-   */
-  if (rate > 1) {
-    return Math.min(
-      rate / 100,
-      1
-    );
-  }
-
-  /**
-   * 0.1 dianggap 10%.
-   */
-  return Math.min(
-    rate,
-    1
-  );
-}
-
-// ============================================================================
 // MASK ACCOUNT NUMBER
 // ============================================================================
 
@@ -547,13 +387,8 @@ export async function GET(
       {
         "profileCandidates": *[
           _type == "fundraiser" &&
-          (
-            phone == $phoneInternational ||
-            phone == $phoneLocal ||
-            phone == $phonePlus ||
-            phone == $phoneRaw ||
-            phone == $phoneDigits
-          )
+          !(_id in path("drafts.**")) &&
+          ${FUNDRAISER_PHONE_MATCH}
         ]
         | order(_updatedAt desc) {
           _id,
@@ -581,13 +416,7 @@ export async function GET(
 
           status == "success" &&
 
-          (
-            fundraiserPhone == $phoneInternational ||
-            fundraiserPhone == $phoneLocal ||
-            fundraiserPhone == $phonePlus ||
-            fundraiserPhone == $phoneRaw ||
-            fundraiserPhone == $phoneDigits
-          )
+          ${COMMISSION_DONATION_MATCH}
         ]
         | order(
             coalesce(
@@ -597,7 +426,7 @@ export async function GET(
           ) {
           _id,
 
-          amount,
+          ${COMMISSION_DONATION_FIELDS},
 
           donorName,
 
@@ -749,7 +578,7 @@ export async function GET(
     // ========================================================================
 
     const profile =
-      resolveFundraiserProfile(
+      resolveCommissionProfile(
         data?.profileCandidates
       );
 
@@ -759,9 +588,9 @@ export async function GET(
           success: false,
 
           message:
-            'Data fundraiser tidak ditemukan.',
+            data?.profileCandidates?.length ? 'Data fundraiser ganda; hubungi pengurus.' : 'Data fundraiser tidak ditemukan.',
         },
-        404
+        data?.profileCandidates?.length ? 409 : 404
       );
     }
 
@@ -770,20 +599,16 @@ export async function GET(
     // ========================================================================
 
     const fundraiserStatus =
-      normalizeFundraiserStatus(
-        profile.status
-      );
+      profile.status === 'approved' ? 'approved' :
+        normalizeFundraiserStatus(profile.status) === 'approved' ? 'pending' : normalizeFundraiserStatus(profile.status);
 
     // ========================================================================
     // 7. NORMALIZE ARRAY
     // ========================================================================
 
-    const donations =
-      Array.isArray(
-        data?.donations
-      )
-        ? data.donations
-        : [];
+    const { donations, totalEarnings, commissionRate, totalCommission } = summarizeFundraiserCommission(
+      Array.isArray(data?.donations) ? data.donations : [], profile._id, profile.commissionRate
+    );
 
     const withdrawals =
       Array.isArray(
@@ -805,165 +630,15 @@ export async function GET(
           )
         : [];
 
-    // ========================================================================
-    // 8. TOTAL DONATION
-    // ========================================================================
-
-    const totalEarnings =
-      donations.reduce(
-        (
-          sum,
-          item
-        ) => {
-          const amount =
-            Number(
-              item.amount ||
-                0
-            );
-
-          if (
-            !Number.isFinite(
-              amount
-            ) ||
-            amount < 0
-          ) {
-            return sum;
-          }
-
-          return (
-            sum + amount
-          );
-        },
-        0
-      );
-
-    // ========================================================================
-    // 9. COMMISSION RATE
-    // ========================================================================
-
-    const commissionRate =
-      normalizeCommissionRate(
-        profile.commissionRate
-      );
-
-    const commissionPercent =
-      Math.round(
-        commissionRate *
-          100
-      );
-
-    // ========================================================================
-    // 10. TOTAL COMMISSION
-    // ========================================================================
-
-    const totalCommission =
-      Math.max(
-        0,
-
-        Math.round(
-          totalEarnings *
-            commissionRate
-        )
-      );
+    const commissionPercent = Math.round(commissionRate * 100);
 
     // ========================================================================
     // 11. WITHDRAWAL TOTAL
     // ========================================================================
 
-    let paidFromWithdrawalHistory =
-      0;
-
-    let pendingWithdrawal =
-      0;
-
-    for (
-      const item of
-      withdrawals
-    ) {
-      const amount =
-        Number(
-          item.amount || 0
-        );
-
-      if (
-        !Number.isFinite(
-          amount
-        ) ||
-        amount <= 0
-      ) {
-        continue;
-      }
-
-      const status =
-        String(
-          item.status || ''
-        )
-          .trim()
-          .toLowerCase();
-
-      // SUDAH DIBAYAR
-
-      if (
-        status === 'paid' ||
-        status ===
-          'completed'
-      ) {
-        paidFromWithdrawalHistory +=
-          amount;
-      }
-
-      // SEDANG DIPROSES
-
-      if (
-        status ===
-          'pending' ||
-        status ===
-          'approved'
-      ) {
-        pendingWithdrawal +=
-          amount;
-      }
-    }
-
-    // ========================================================================
-    // 12. LEGACY FEE PAID
-    // ========================================================================
-
-    const legacyFeePaid =
-      Math.max(
-        0,
-
-        Number(
-          profile.feePaid ||
-            0
-        )
-      );
-
-    /**
-     * Jangan dijumlahkan.
-     *
-     * feePaid lama bisa saja sudah mencerminkan
-     * withdrawal history.
-     */
-    const totalWithdrawn =
-      Math.max(
-        legacyFeePaid,
-
-        paidFromWithdrawalHistory
-      );
-
-    // ========================================================================
-    // 13. AVAILABLE COMMISSION
-    // ========================================================================
-
-    const availableCommission =
-      Math.max(
-        0,
-
-        totalCommission -
-          totalWithdrawn -
-          pendingWithdrawal
-      );
+    const { totalWithdrawn, pendingWithdrawal, availableCommission } = summarizeCommissionBalance(
+      totalCommission, withdrawals, profile.feePaid
+    );
 
     // ========================================================================
     // 14. SAFE PROFILE
@@ -1093,7 +768,7 @@ export async function GET(
         donations.length,
 
       history:
-        donations,
+        donations.map(({_id,donorName,amount,slug,programTitle,createdAt,paidAt})=>({_id,donorName,amount,slug,programTitle,createdAt,paidAt})),
 
       // ----------------------------------------------------------------------
       // COMMISSION
@@ -1127,7 +802,7 @@ export async function GET(
 
       withdrawalConfig: {
         enabled:
-          WITHDRAWAL_ENABLED,
+          WITHDRAWAL_ENABLED && fundraiserStatus === 'approved',
 
         minimum:
           MINIMUM_WITHDRAWAL,

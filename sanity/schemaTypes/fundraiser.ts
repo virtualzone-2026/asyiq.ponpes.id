@@ -43,6 +43,14 @@ export default defineType({
       initialValue: 'pending',
     }),
 
+    defineField({
+      name: 'commissionRate',
+      title: 'Tarif Komisi Fundraiser',
+      type: 'number',
+      description: 'Default 10%. Gunakan angka desimal (0.05 = 5%, 0.1 = 10%, 1 = 100%) atau persen di atas 1 (5 = 5%). Donasi QRIS manual baru menyimpan tarif saat verifikasi; perhitungan transaksi Pakasir lama tetap memakai metode lama.',
+      validation: (Rule) => Rule.greaterThan(0).max(100),
+    }),
+
     // ===================================================================
     // 📊 FIELD OTOMATIS (Read-only agar tidak bisa dimanipulasi manual)
     // ===================================================================
@@ -62,7 +70,8 @@ export default defineType({
     }),
     defineField({
       name: 'sisaSaldoFee',
-      title: 'Sisa Saldo Fee Tersedia (Otomatis)',
+      title: 'Akumulasi Fee Tercatat (Otomatis)',
+      description: 'Nilai pencatatan lama dan penambahan per donasi. Saldo yang dapat dicairkan dihitung dari komisi dikurangi pembayaran dan permintaan penarikan; cocokkan dengan catatan keuangan.',
       type: 'number',
       readOnly: true,
       initialValue: 0,

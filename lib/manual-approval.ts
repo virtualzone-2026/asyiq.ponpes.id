@@ -1,9 +1,10 @@
 import type { SanityClient } from '@sanity/client';
+import { manualCommissionSnapshot } from './fundraiser-commission';
 import { MANUAL_METHOD, MANUAL_ORDER, MANUAL_PROVIDER, normalizeReference, parseAmount, referenceHash } from './manual-payment';
 
 type Order = {_id:string;_rev:string;orderId:string;paymentMethod:string;paymentProvider:string;status:string;amount:number;slug:string;programId:string;donorName?:string;fundraiserPhone?:string;manualReportedAt?:string;manualReferenceHash?:string;manualPaidAt?:string};
 type Program = {_id:string;_rev:string;slug?:{current?:string};collectedRaw?:number;donors?:{_key?:string;orderId?:string}[]};
-type Fundraiser = {_id:string;_rev:string;status?:string};
+type Fundraiser = {_id:string;_rev:string;status?:string;commissionRate?:number};
 
 function requireCondition(value: unknown, message:string): asserts value {
   if (!value) throw new Error(message);
@@ -30,11 +31,13 @@ export async function confirmManualDonation(client:SanityClient, id:string, refe
     const international=raw.startsWith('0')?`62${raw.slice(1)}`:raw.startsWith('8')?`62${raw}`:raw;
     const local=international.startsWith('62')?`0${international.slice(2)}`:raw;
     const variants=[raw,international,local, `+${international}`];
-    const found=await client.fetch<Fundraiser[]>(`*[_type=="fundraiser" && status=="approved" && phone in $variants][0...2]{_id,_rev,status}`,{variants});
+    const found=await client.fetch<Fundraiser[]>(`*[_type=="fundraiser" && status=="approved" && !(_id in path("drafts.**")) && phone in $variants][0...2]{_id,_rev,status,commissionRate}`,{variants});
     requireCondition(found.length<=1,'Nomor fundraiser ganda; periksa sebelum mengonfirmasi.');
-    fundraiser=found[0];fundraiserStatus=fundraiser?'credited':'not_approved_or_missing';
+    fundraiser=found.find(f=>f.status==='approved'&&!f._id.startsWith('drafts.'));
+    fundraiserStatus=fundraiser?'credited':'not_approved_or_missing';
   }
 
+  const commission=fundraiser?manualCommissionSnapshot(amount,fundraiser.commissionRate):undefined;
   const verifiedAt=new Date().toISOString();
   // Strict create (not createIfNotExists) is a cross-order one-payment lock.
   // All ledger mutations are in the same transaction; any conflict rolls all back.
@@ -43,6 +46,7 @@ export async function confirmManualDonation(client:SanityClient, id:string, refe
     .patch(order._id,p=>p.ifRevisionId(order._rev).set({
       status:'success',manualVerifiedAt:verifiedAt,manualVerifiedBy:verifier,
       paidAt:order.manualPaidAt,completedAt:verifiedAt,manualFundraiserStatus:fundraiserStatus,
+      ...(fundraiser&&commission?{manualFundraiserId:fundraiser._id,...commission}:{}),
       sheetSyncStatus:'manual',whatsappReceiptStatus:'manual',
     }))
     .patch(program._id,p=>p.ifRevisionId(program._rev).setIfMissing({collectedRaw:0,donors:[]}).inc({collectedRaw:amount}).append('donors',[{
@@ -50,7 +54,7 @@ export async function confirmManualDonation(client:SanityClient, id:string, refe
       date:new Date(order.manualPaidAt!).toLocaleDateString('id-ID',{timeZone:'Asia/Jakarta',day:'numeric',month:'long',year:'numeric'}),
       paymentMethod:'QRIS',
     }]));
-  if(fundraiser) mutation.patch(fundraiser._id,p=>p.ifRevisionId(fundraiser!._rev).setIfMissing({totalDanaDihimpun:0,sisaSaldoFee:0,totalTransaksiSukses:0}).inc({totalDanaDihimpun:amount,sisaSaldoFee:Math.round(amount*0.1),totalTransaksiSukses:1}));
+  if(fundraiser&&commission) mutation.patch(fundraiser._id,p=>p.ifRevisionId(fundraiser!._rev).setIfMissing({totalDanaDihimpun:0,sisaSaldoFee:0,totalTransaksiSukses:0}).inc({totalDanaDihimpun:amount,sisaSaldoFee:commission.manualCommissionAmount,totalTransaksiSukses:1}));
   try {
     await mutation.commit({visibility:'sync'});
   } catch {

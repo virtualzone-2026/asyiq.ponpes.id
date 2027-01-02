@@ -18,6 +18,9 @@ export default defineType({
     defineField({name:'manualVerifiedAt',title:'Waktu verifikasi pengurus',type:'datetime',readOnly:true}),
     defineField({name:'manualVerifiedBy',title:'ID pengurus yang memverifikasi',type:'string',readOnly:true}),
     defineField({name:'manualFundraiserStatus',title:'Pencatatan fundraiser',type:'string',readOnly:true}),
+    defineField({name:'manualFundraiserId',title:'ID fundraiser saat verifikasi',type:'string',readOnly:true,hidden:true}),
+    defineField({name:'manualCommissionRate',title:'Tarif komisi saat verifikasi (desimal)',type:'number',readOnly:true}),
+    defineField({name:'manualCommissionAmount',title:'Komisi yang dicatat saat verifikasi (Rp)',type:'number',readOnly:true}),
     defineField({name:'sheetSyncStatus',title:'Status pencatatan Sheet',type:'string',readOnly:true}),
     defineField({name:'whatsappReceiptStatus',title:'Status kuitansi WhatsApp',type:'string',readOnly:true}),
 
