@@ -561,8 +561,7 @@ export default function FundraiserStatsPage() {
       : 0;
 
   const totalCommission =
-    stats?.totalCommission ??
-    Math.round(totalDonation * commissionRate);
+    stats?.totalCommission ?? 0;
 
   const withdrawalCalculated = useMemo(() => {
     return withdrawals.reduce(
@@ -1007,9 +1006,7 @@ export default function FundraiserStatsPage() {
                 icon={<CircleDollarSign size={19} />}
                 label="Total Komisi"
                 value={rupiah(totalCommission)}
-                description={`${Math.round(
-                  commissionRate * 100
-                )}% dari donasi`}
+                description={`Tarif saat ini ${Math.round(commissionRate * 100)}%; QRIS manual sesuai verifikasi`}
               />
 
               <StatCard
